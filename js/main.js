@@ -1,5 +1,7 @@
 /* =========================================================
    Khalid Baker – Portfolio interacties & animaties
+   De inhoud (projecten, ervaring, skills, teksten) komt uit
+   data/content.js en is aan te passen via het CMS (admin.html).
    ========================================================= */
 (() => {
   'use strict';
@@ -21,7 +23,26 @@
   };
 
   /* ---------------------------------------------------------
-     Vertalingen (Nederlands staat in de HTML, Engels hieronder)
+     Inhoud: uit data/content.js, of een CMS-voorbeeld
+     --------------------------------------------------------- */
+  const PREVIEW_KEY = 'kb-cms-preview';
+  let DATA = window.SITE_CONTENT || null;
+  let isPreview = false;
+
+  if (new URLSearchParams(window.location.search).has('preview')) {
+    try {
+      const draft = JSON.parse(storage.get(PREVIEW_KEY) || 'null');
+      if (draft && typeof draft === 'object') {
+        DATA = draft;
+        isPreview = true;
+      }
+    } catch (e) { /* geen geldig voorbeeld: gewone inhoud tonen */ }
+  }
+
+  if (!DATA) console.warn('data/content.js is niet geladen: de inhoud kan niet getoond worden.');
+
+  /* ---------------------------------------------------------
+     Vertalingen van vaste teksten (Nederlands staat in de HTML)
      --------------------------------------------------------- */
   const EN = {
     'nav.about': 'About',
@@ -31,65 +52,29 @@
     'nav.contact': 'Contact',
     'nav.cv': 'View CV',
 
-    'hero.status': 'Currently interning at Competa IT',
     'hero.hello': "Hi, I'm",
     'hero.build': 'I build',
-    'hero.subtitle': 'Software developer in training (MBO level 4) at ROC Mondriaan and intern at Competa IT. From front-end to back-end, with Laravel, TypeScript, Prisma and PostgreSQL.',
     'hero.cta1': 'View my work',
     'hero.cta2': 'My CV',
     'hero.caption': "that's me! :)",
-    'hero.spin': 'OPEN TO OPPORTUNITIES ✦ INTERN @ COMPETA IT ✦',
     'hero.stickerNew': 'New:',
 
     'bands.text': 'Motivated ✺ Always on time ✺ Eager to learn ✺ Team player ✺ Structured ✺ ',
 
     'about.title1': 'About',
     'about.title2': 'me',
-    'about.lead': "I'm Khalid: a motivated and positive developer in training, originally from Kurdistan.",
-    'about.p1': 'What started as a fascination with games grew into a passion for building complete web applications. At school I work with PHP, Symfony, Next.js and Tailwind CSS, developing both front-end and back-end.',
-    'about.p2': "Right now I'm diving into <strong>Laravel</strong>, <strong>TypeScript</strong>, <strong>Prisma</strong>, <strong>PostgreSQL</strong> and <strong>Postman</strong>. I work in a structured way, I'm always on time and I finish what I start.",
-
     'bento.now': 'Now',
-    'bento.nowTitle': 'Intern at Competa IT',
-    'bento.nowText': 'Working within a professional development team.',
     'bento.learning': 'Currently learning',
     'bento.dreamTitle': 'My dream',
-    'bento.dreamText': 'One day releasing my own successful game.',
     'bento.langs': 'Languages',
-    'bento.workTitle': 'Also working',
-    'bento.workText': 'At New York Pizza since July.',
     'stats.projects': 'projects built',
     'stats.tech': 'tools & technologies',
 
     'exp.title1': 'My',
     'exp.title2': 'journey',
-    'exp.now': 'present',
-    'exp.current': 'Now',
-    'exp.jul': 'Jul',
-    'exp.feb': 'Feb',
-    'exp.dec': 'Dec',
-    'exp.education': 'Education',
-    'exp.competa.role': 'Software Development Intern',
-    'exp.competa.b1': 'Contributing to software projects within a professional development team',
-    'exp.competa.b2': 'Building with TypeScript, Prisma and PostgreSQL',
-    'exp.competa.b3': 'Testing APIs with Postman',
-    'exp.nyp.role': 'Team member',
-    'exp.nyp.b1': 'Handling orders quickly and accurately',
-    'exp.nyp.b2': 'Staying customer-friendly, even during busy shifts',
-    'exp.nyp.b3': 'Working together as a team',
-    'exp.roc.role': 'Software Developer · Level 4',
-    'exp.roc.text': 'Worked with PHP, Symfony, Next.js, HTML, CSS, JavaScript, Bootstrap and Tailwind CSS. Experience with responsive websites, databases, front-end and back-end, and collaborating via GitHub.',
-    'exp.lidl.role': 'Shelf Stocker / Sales Associate',
-    'exp.lidl.b1': 'Restocking shelves and keeping the store tidy',
-    'exp.lidl.b2': 'Helping customers and answering questions',
-    'exp.lidl.b3': 'Working the checkout',
-    'exp.lidl.b4': 'Working as a team and following the schedule',
 
     'skills.title1': 'My',
     'skills.sub': 'Everything with a <span class="new-sticker new-sticker-inline">New</span> sticker is what I\'m learning right now.',
-    'skills.new': 'New',
-    'skills.backend': 'Back-end & data',
-    'skills.tools': 'Tools & workflow',
     'skills.nl': 'Dutch',
     'skills.en': 'English',
     'skills.ar': 'Arabic',
@@ -98,17 +83,6 @@
     'projects.title2': 'built',
     'projects.all': 'All',
     'projects.web': 'Web apps',
-    'projects.bb': 'Personal finance app that helps users keep track of their expenses and savings goals. School project built with Symfony.',
-    'projects.sdg': 'Dashboard that collects and clearly visualises data about the Sustainable Development Goals (SDGs).',
-    'projects.code': 'View code',
-    'projects.c4': 'Strategic two-player game with win detection in every direction.',
-    'projects.hl': 'Dice game where you guess whether the next roll is higher or lower, with credits, a spin machine and a leaderboard.',
-    'projects.wam': 'Arcade game where you hit as many moles as you can before time runs out.',
-    'projects.ttt': 'The classic two-player game, with a clean and responsive design.',
-    'projects.play': 'Play now',
-    'projects.soon': 'In development',
-    'projects.newTitle': 'New full-stack project',
-    'projects.newDesc': "I'm building my next project with my new stack. Keep an eye on this spot!",
     'projects.more': 'More on GitHub',
 
     'contact.title': 'Let\'s build something <span class="outline">awesome</span>!',
@@ -117,6 +91,11 @@
     'contact.download': 'Download CV',
 
     'footer.made': 'Built with ❤️ and lots of coffee',
+  };
+
+  const LABELS = {
+    nl: { now: 'Nu', code: 'Bekijk code', play: 'Speel nu', live: 'Bekijk live', soon: 'In ontwikkeling', new: 'Nieuw', game: 'Game', web: 'Web app' },
+    en: { now: 'Now', code: 'View code', play: 'Play now', live: 'View live', soon: 'In development', new: 'New', game: 'Game', web: 'Web app' },
   };
 
   const FLIP = {
@@ -140,12 +119,218 @@
   };
 
   let lang = 'nl';
+  let currentFilter = 'all';
   const originals = new Map();
 
-  function applyLang(next) {
-    lang = next === 'en' ? 'en' : 'nl';
-    root.lang = lang;
+  /* ---------------------------------------------------------
+     Hulpjes om inhoud veilig in HTML te zetten
+     --------------------------------------------------------- */
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
 
+  // **tekst** wordt vetgedrukt; al het andere blijft gewone tekst
+  const rich = (value) => esc(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  // Tweetalige waarde ({ nl, en }) of gewone tekst
+  const t = (value) => {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    return value[lang] || value.nl || '';
+  };
+
+  const tList = (value) => {
+    if (!value) return [];
+    if (Array.isArray(value)) return value;
+    const list = (value[lang] && value[lang].length ? value[lang] : value.nl) || [];
+    return list.filter(Boolean);
+  };
+
+  // Alleen http(s), mailto, tel, plaatjes als data-URL (voorbeeld) en paden binnen de site
+  function safeUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
+    if (/^data:image\//i.test(u)) return u;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
+    return u;
+  }
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const unique = (list) => Array.from(new Set(list));
+
+  const L = () => LABELS[lang];
+
+  const iconImg = (src) => (safeUrl(src) ? `<img src="${esc(safeUrl(src))}" alt="" loading="lazy">` : '');
+
+  const techTags = (tech) => {
+    const list = (tech || []).filter(Boolean);
+    return list.length ? `<div class="tags">${list.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  };
+
+  /* ---------------------------------------------------------
+     Secties opbouwen uit de inhoud
+     --------------------------------------------------------- */
+  function jobHtml(job, i) {
+    let tag = '';
+    if (job.current) tag = `<span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> ${esc(L().now)}</span>`;
+    else if (t(job.label)) tag = `<span class="tag">${esc(t(job.label))}</span>`;
+
+    const bullets = tList(job.bullets);
+    const details = bullets.length
+      ? `<ul class="job-list">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
+      : `<p class="job-text">${esc(t(job.text))}</p>`;
+
+    return `
+      <article class="job" data-reveal>
+        <div class="job-meta">
+          <span class="job-num">${pad(i + 1)}</span>
+          <span class="job-date">${esc(t(job.period))}</span>
+          ${tag}
+        </div>
+        <div class="job-main">
+          <h3 class="job-title">${esc(t(job.title))}</h3>
+          <p class="job-org">${esc(job.org)}</p>
+          ${techTags(job.tech)}
+        </div>
+        ${details}
+      </article>`;
+  }
+
+  function skillRowHtml(category) {
+    const items = (category.items || []).filter((s) => s && s.name);
+    const tiles = items.map((s, i) => {
+      const icon = safeUrl(s.icon)
+        ? `<img src="${esc(safeUrl(s.icon))}" alt="" loading="lazy">`
+        : `<span class="tile-letter" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
+      const sticker = s.isNew ? `<em class="new-sticker">${esc(L().new)}</em>` : '';
+      return `<li class="tile${s.isNew ? ' is-new' : ''}" style="--ti:${i}">${icon}<span>${esc(s.name)}</span>${sticker}</li>`;
+    }).join('');
+
+    return `
+      <div class="skill-row" data-reveal>
+        <h3 class="skill-cat">${esc(t(category.name))}</h3>
+        <ul class="tiles">${tiles}</ul>
+      </div>`;
+  }
+
+  function projectLink(p) {
+    const url = safeUrl(p.link);
+    if (!url || p.linkType === 'none') return '';
+    const target = /^https?:/i.test(url) ? ' target="_blank" rel="noopener"' : '';
+    if (p.linkType === 'code') {
+      return `<a href="${esc(url)}"${target} class="btn btn-white btn-sm"><i class="fab fa-github"></i> ${esc(L().code)}</a>`;
+    }
+    if (p.linkType === 'play') {
+      return `<a href="${esc(url)}"${target} class="btn btn-green btn-sm"><i class="fas fa-play"></i> ${esc(L().play)}</a>`;
+    }
+    return `<a href="${esc(url)}"${target} class="btn btn-green btn-sm"><i class="fas fa-arrow-up-right-from-square"></i> ${esc(L().live)}</a>`;
+  }
+
+  function projectHtml(p, i) {
+    const category = p.category === 'game' ? 'game' : 'web';
+    const title = esc(t(p.title));
+    const desc = esc(t(p.description));
+
+    if (p.soon) {
+      return `
+        <article class="project project-soon" data-category="${category}" data-reveal>
+          <div class="soon-stripes" aria-hidden="true"></div>
+          <div class="project-info">
+            <div class="project-top"><span class="project-num">${pad(i + 1)}</span><span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> ${esc(L().soon)}</span></div>
+            <h3 class="project-title">${title}</h3>
+            <p class="project-desc">${desc}</p>
+            ${techTags(p.tech)}
+          </div>
+        </article>`;
+    }
+
+    const image = safeUrl(p.image);
+    const thumb = image
+      ? `<div class="project-thumb"><img src="${esc(image)}" alt="${title}" loading="lazy"></div>`
+      : `<div class="project-thumb project-thumb-empty" aria-hidden="true"><span>${title}</span></div>`;
+
+    return `
+      <article class="project" data-category="${category}" data-reveal style="--d:${i % 2}">
+        ${thumb}
+        <div class="project-info">
+          <div class="project-top"><span class="project-num">${pad(i + 1)}</span><span class="tag">${esc(L()[category])}</span></div>
+          <h3 class="project-title">${title}</h3>
+          <p class="project-desc">${desc}</p>
+          ${techTags(p.tech)}
+          ${projectLink(p)}
+        </div>
+      </article>`;
+  }
+
+  function applyContact(contact) {
+    const c = contact || {};
+    const hrefs = {
+      email: c.email ? 'mailto:' + c.email : '',
+      phone: c.phone ? 'tel:' + String(c.phone).replace(/[^\d+]/g, '') : '',
+      linkedin: safeUrl(c.linkedin),
+      github: safeUrl(c.github),
+    };
+    const texts = { email: c.email || '', phone: c.phone || '' };
+
+    $$('[data-contact]').forEach((el) => {
+      const key = el.dataset.contact;
+      if (!hrefs[key]) { el.hidden = true; return; }
+      el.hidden = false;
+      el.href = hrefs[key];
+      const textEl = el.hasAttribute('data-contact-text') ? el : $('[data-contact-text]', el);
+      if (textEl && texts[key]) textEl.textContent = texts[key];
+    });
+
+    const copy = $('#copyEmail');
+    if (copy) {
+      copy.dataset.email = c.email || '';
+      copy.hidden = !c.email;
+    }
+  }
+
+  function renderContent(instant) {
+    if (!DATA) return;
+    const profile = DATA.profile || {};
+
+    $$('[data-c]').forEach((el) => { el.textContent = t(profile[el.dataset.c]); });
+    $$('[data-c-html]').forEach((el) => { el.innerHTML = rich(t(profile[el.dataset.cHtml])); });
+
+    // "Nu aan het leren" + sticker in de hero
+    const learning = (DATA.learning || []).filter((x) => x && x.name);
+    $('#learningList').innerHTML = learning.map((x) => `<li>${iconImg(x.icon)}${esc(x.name)}</li>`).join('');
+    $('#stickerNew').hidden = !learning.length;
+    $('#stickerSkill').textContent = learning.length ? learning[0].name : '';
+
+    // Groene band met alle skills
+    const skills = DATA.skills || [];
+    const names = unique(skills.flatMap((c) => (c.items || []).map((s) => s && s.name)).filter(Boolean));
+    if (names.length) {
+      const repeat = Math.max(1, Math.ceil(16 / names.length));
+      const line = Array(repeat).fill(names.join(' ✦ ')).join(' ✦ ') + ' ✦ ';
+      $('#bandSkills').innerHTML = `<span>${esc(line)}</span><span>${esc(line)}</span>`;
+    }
+
+    // Tellers
+    const projects = DATA.projects || [];
+    const counts = { projects: projects.filter((p) => !p.soon).length, skills: names.length };
+    $$('.counter[data-count]').forEach((el) => {
+      el.dataset.target = counts[el.dataset.count] || 0;
+      if (instant) el.textContent = el.dataset.target;
+    });
+
+    $('#jobsList').innerHTML = (DATA.experience || []).map(jobHtml).join('');
+    $('#skillRows').innerHTML = skills.map(skillRowHtml).join('');
+    $('#projectsGrid').innerHTML = projects.map(projectHtml).join('');
+    applyFilter(currentFilter, false);
+
+    applyContact(DATA.contact);
+
+    // Na een taalwissel meteen tonen, zonder opnieuw in te faden
+    if (instant) $$('#jobsList [data-reveal], #skillRows [data-reveal], #projectsGrid [data-reveal]').forEach((el) => el.classList.add('revealed'));
+  }
+
+  function translateStatic() {
     $$('[data-i18n]').forEach((el) => {
       if (!originals.has(el)) originals.set(el, el.textContent);
       const value = EN[el.dataset.i18n];
@@ -163,8 +348,14 @@
       const open = $('#nav').classList.contains('nav-open');
       toggle.setAttribute('aria-label', open ? UI[lang].menuClose : UI[lang].menuOpen);
     }
+  }
 
+  function applyLang(next) {
+    lang = next === 'en' ? 'en' : 'nl';
+    root.lang = lang;
     storage.set('lang', lang);
+    translateStatic();
+    renderContent(true);
     flipper.restart();
   }
 
@@ -306,10 +497,6 @@
      Elementen laten verschijnen tijdens het scrollen
      --------------------------------------------------------- */
   function reveals() {
-    $$('.tiles').forEach((list) => {
-      $$('.tile', list).forEach((tile, i) => tile.style.setProperty('--ti', i));
-    });
-
     const items = $$('[data-reveal]');
     if (!('IntersectionObserver' in window) || reduceMotion) {
       items.forEach((el) => el.classList.add('revealed'));
@@ -337,9 +524,9 @@
       const duration = 1500;
       const start = performance.now();
       const tick = (now) => {
-        const t = clamp((now - start) / duration, 0, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
-        if (t < 1) requestAnimationFrame(tick);
+        const p = clamp((now - start) / duration, 0, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
@@ -388,28 +575,30 @@
   /* ---------------------------------------------------------
      Projecten filteren
      --------------------------------------------------------- */
+  function applyFilter(filter, animate) {
+    $$('#projectsGrid .project').forEach((card) => {
+      const show = filter === 'all' || card.dataset.category === filter;
+      card.classList.toggle('is-hidden', !show);
+      card.classList.remove('pop');
+      if (show && animate) {
+        card.classList.add('revealed');
+        void card.offsetWidth; // start de animatie opnieuw
+        card.classList.add('pop');
+      }
+    });
+  }
+
   function projectFilter() {
     const buttons = $$('.filter-btn');
-    const cards = $$('#projectsGrid .project');
-
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter;
+        currentFilter = btn.dataset.filter;
         buttons.forEach((b) => {
           const active = b === btn;
           b.classList.toggle('active', active);
           b.setAttribute('aria-pressed', String(active));
         });
-        cards.forEach((card) => {
-          const show = filter === 'all' || card.dataset.category === filter;
-          card.classList.toggle('is-hidden', !show);
-          card.classList.remove('pop');
-          if (show) {
-            card.classList.add('revealed');
-            void card.offsetWidth; // start de animatie opnieuw
-            card.classList.add('pop');
-          }
-        });
+        applyFilter(currentFilter, true);
       });
     });
   }
@@ -456,12 +645,28 @@
   }
 
   /* ---------------------------------------------------------
+     Balk bovenaan tijdens een CMS-voorbeeld
+     --------------------------------------------------------- */
+  function previewBanner() {
+    if (!isPreview) return;
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<span><i class="fas fa-eye"></i> Voorbeeld: niet-gepubliceerde wijzigingen uit het CMS</span><a href="index.html">Bekijk de echte site</a>';
+    document.body.appendChild(bar);
+  }
+
+  /* ---------------------------------------------------------
      Start
      --------------------------------------------------------- */
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
+  if (storage.get('lang') === 'en') lang = 'en';
+  root.lang = lang;
+
+  translateStatic();
   splitChars();
+  renderContent(false);
   navigation();
   scrollEffects();
   reveals();
@@ -469,15 +674,10 @@
   cursorDot();
   projectFilter();
   copyEmail();
+  previewBanner();
 
   $('#langToggle').addEventListener('click', () => applyLang(lang === 'nl' ? 'en' : 'nl'));
-
-  if (storage.get('lang') === 'en') {
-    applyLang('en');
-  } else {
-    root.lang = 'nl';
-    flipper.restart();
-  }
+  flipper.restart();
 
   // Breedte van het groene woord-blok opnieuw meten zodra de fonts geladen zijn
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(flipper.fit);

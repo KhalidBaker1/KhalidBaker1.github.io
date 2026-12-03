@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>CMS | Khalid Baker</title>
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+    <!-- ========== INLOGGEN ========== -->
+    <main class="login" id="loginView">
+        <div class="login-card">
+            <a href="index.html" class="brand"><span class="brand-box">KB</span><span class="brand-name">CMS</span></a>
+            <h1 class="login-title">Inloggen</h1>
+            <p class="login-text">Alleen voor Khalid. Log in om de inhoud van je portfolio aan te passen.</p>
+
+            <form class="login-form" id="loginForm" novalidate>
+                <label class="field">
+                    <span class="field-label">Wachtwoord</span>
+                    <input type="password" id="passwordInput" name="password" autocomplete="current-password" required>
+                </label>
+                <label class="check">
+                    <input type="checkbox" id="rememberInput">
+                    <span>Ingelogd blijven <small>(30 dagen, alleen op je eigen apparaat)</small></span>
+                </label>
+                <button class="btn btn-black btn-lg" type="submit" id="loginBtn"><i class="fas fa-right-to-bracket"></i> Inloggen</button>
+                <p class="form-error" id="loginError" role="alert" hidden></p>
+            </form>
+
+            <p class="login-notice" id="loginNotice" hidden></p>
+        </div>
+    </main>
+
+    <!-- ========== CMS ========== -->
+    <div class="app" id="appView" hidden>
+        <header class="admin-top">
+            <div class="admin-top-inner">
+                <a href="index.html" class="brand" target="_blank" rel="noopener" title="Open de site"><span class="brand-box">KB</span><span class="brand-name">CMS</span></a>
+
+                <nav class="admin-tabs" role="tablist" aria-label="Onderdelen">
+                    <button type="button" class="admin-tab" role="tab" data-tab="profile"><i class="fas fa-user"></i> Profiel</button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="experience"><i class="fas fa-briefcase"></i> Ervaring</button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="skills"><i class="fas fa-screwdriver-wrench"></i> Skills</button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="projects"><i class="fas fa-folder-open"></i> Projecten</button>
+                </nav>
+
+                <button type="button" class="btn btn-white btn-sm" id="logoutBtn"><i class="fas fa-right-from-bracket"></i> <span>Uitloggen</span></button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div class="editor" id="editor" role="tabpanel">
+                <p class="loading"><i class="fas fa-spinner fa-spin"></i> Inhoud laden…</p>
+            </div>
+        </main>
+
+        <div class="savebar">
+            <span class="save-status" id="saveStatus" aria-live="polite"><span class="save-dot"></span> <span class="save-text">Alles is gepubliceerd</span></span>
+            <div class="save-actions">
+                <button type="button" class="btn btn-white btn-sm" id="previewBtn"><i class="fas fa-eye"></i> Voorbeeld</button>
+                <button type="button" class="btn btn-white btn-sm" id="discardBtn"><i class="fas fa-rotate-left"></i> Ongedaan maken</button>
+                <button type="button" class="btn btn-green btn-sm" id="publishBtn"><i class="fas fa-cloud-arrow-up"></i> Publiceren</button>
+            </div>
+        </div>
+    </div>
+
+    <datalist id="iconList"></datalist>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -58,13 +58,17 @@
     </header>
 
     <main>
+        <noscript><p class="noscript">Zet JavaScript aan om alle inhoud van deze pagina te zien.</p></noscript>
+
+        <!-- De inhoud van de secties hieronder komt uit data/content.js (aan te passen via het CMS: admin.html) -->
+
         <!-- ========== HERO ========== -->
         <section id="home" class="hero">
             <div class="container hero-grid">
                 <div class="hero-text">
                     <a href="#experience" class="status hero-anim" style="--i:0">
                         <span class="pulse-dot"></span>
-                        <span data-i18n="hero.status">Nu stagiair bij Competa IT</span>
+                        <span data-c="status"></span>
                     </a>
 
                     <p class="hero-hello hero-anim" style="--i:1"><span data-i18n="hero.hello">Hoi, ik ben</span> <span class="wave" aria-hidden="true">👋</span></p>
@@ -79,9 +83,7 @@
                         <span class="flip" aria-live="polite"><span class="flip-word" id="flipWord">websites</span></span>
                     </p>
 
-                    <p class="hero-sub hero-anim" style="--i:5" data-i18n="hero.subtitle">
-                        Software developer in opleiding (MBO niveau 4) bij het ROC Mondriaan en stagiair bij Competa IT. Van front-end tot back-end, met Laravel, TypeScript, Prisma en PostgreSQL.
-                    </p>
+                    <p class="hero-sub hero-anim" style="--i:5" data-c="subtitle"></p>
 
                     <div class="hero-buttons hero-anim" style="--i:6">
                         <a href="#projects" class="btn btn-black btn-lg"><span data-i18n="hero.cta1">Bekijk mijn werk</span> <i class="fas fa-arrow-down"></i></a>
@@ -100,12 +102,12 @@
                         <svg viewBox="0 0 160 160" aria-hidden="true">
                             <defs><path id="circlePath" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
                             <circle cx="80" cy="80" r="78" class="spin-bg"/>
-                            <text class="spin-text"><textPath href="#circlePath" textLength="362" lengthAdjust="spacing" data-i18n="hero.spin">OPEN VOOR KANSEN ✦ STAGIAIR @ COMPETA IT ✦</textPath></text>
+                            <text class="spin-text"><textPath href="#circlePath" textLength="362" lengthAdjust="spacing" data-c="badge"></textPath></text>
                         </svg>
                         <span class="spin-center"><i class="fas fa-arrow-down"></i></span>
                     </a>
 
-                    <span class="sticker sticker-green"><span data-i18n="hero.stickerNew">Nieuw:</span> Laravel</span>
+                    <span class="sticker sticker-green" id="stickerNew"><span data-i18n="hero.stickerNew">Nieuw:</span> <span id="stickerSkill"></span></span>
                     <span class="sticker sticker-black">&lt;/&gt; full-stack</span>
                 </div>
             </div>
@@ -114,10 +116,7 @@
         <!-- ========== MARQUEE-BANDEN ========== -->
         <div class="bands" aria-hidden="true">
             <div class="band band-green">
-                <div class="band-track">
-                    <span>Laravel ✦ TypeScript ✦ PHP ✦ Symfony ✦ Next.js ✦ Prisma ✦ PostgreSQL ✦ Postman ✦ Tailwind ✦ Git ✦&nbsp;</span>
-                    <span>Laravel ✦ TypeScript ✦ PHP ✦ Symfony ✦ Next.js ✦ Prisma ✦ PostgreSQL ✦ Postman ✦ Tailwind ✦ Git ✦&nbsp;</span>
-                </div>
+                <div class="band-track" id="bandSkills"></div>
             </div>
             <div class="band band-black">
                 <div class="band-track band-reverse">
@@ -137,37 +136,31 @@
 
                 <div class="bento">
                     <article class="card b-intro" data-reveal>
-                        <p class="b-lead" data-i18n="about.lead">Ik ben Khalid: een gemotiveerde en positief ingestelde developer in opleiding, oorspronkelijk afkomstig uit Koerdistan.</p>
-                        <p data-i18n="about.p1">Wat begon met een fascinatie voor games, is uitgegroeid tot een passie voor het bouwen van complete webapplicaties. Op school werk ik met PHP, Symfony, Next.js en Tailwind CSS, en ik ontwikkel zowel front-end als back-end.</p>
-                        <p data-i18n-html="about.p2">Nu verdiep ik me in <strong>Laravel</strong>, <strong>TypeScript</strong>, <strong>Prisma</strong>, <strong>PostgreSQL</strong> en <strong>Postman</strong>. Ik werk gestructureerd, ben altijd op tijd en maak af waar ik aan begin.</p>
+                        <p class="b-lead" data-c="aboutLead"></p>
+                        <p data-c="aboutP1"></p>
+                        <p data-c-html="aboutP2"></p>
                     </article>
 
                     <article class="card card-green b-now" data-reveal style="--d:1">
                         <span class="card-label"><span class="pulse-dot pulse-dark"></span> <span data-i18n="bento.now">Nu</span></span>
-                        <h3 class="card-title" data-i18n="bento.nowTitle">Stagiair bij Competa IT</h3>
-                        <p data-i18n="bento.nowText">Meedraaien in een professioneel ontwikkelteam.</p>
+                        <h3 class="card-title" data-c="nowTitle"></h3>
+                        <p data-c="nowText"></p>
                     </article>
 
                     <article class="card card-black b-stat" data-reveal style="--d:2">
-                        <span class="stat-num"><span class="counter" data-target="6">0</span>+</span>
+                        <span class="stat-num"><span class="counter" data-count="projects">0</span>+</span>
                         <span class="stat-label" data-i18n="stats.projects">projecten gebouwd</span>
                     </article>
 
                     <article class="card b-learn" data-reveal style="--d:1">
                         <span class="card-label" data-i18n="bento.learning">Nu aan het leren</span>
-                        <ul class="chips">
-                            <li><img src="img/icons/laravel.svg" alt="">Laravel</li>
-                            <li><img src="img/icons/typescript.svg" alt="">TypeScript</li>
-                            <li><img src="img/icons/prisma.svg" alt="">Prisma</li>
-                            <li><img src="img/icons/postgresql.svg" alt="">PostgreSQL</li>
-                            <li><img src="img/icons/postman.svg" alt="">Postman</li>
-                        </ul>
+                        <ul class="chips" id="learningList"></ul>
                     </article>
 
                     <article class="card card-mint b-dream" data-reveal>
                         <span class="b-emoji" aria-hidden="true">🎮</span>
                         <h3 class="card-title" data-i18n="bento.dreamTitle">Mijn droom</h3>
-                        <p data-i18n="bento.dreamText">Ooit mijn eigen succesvolle game uitbrengen.</p>
+                        <p data-c="dreamText"></p>
                     </article>
 
                     <article class="card b-langs" data-reveal style="--d:1">
@@ -180,14 +173,14 @@
                     </article>
 
                     <article class="card card-deep b-years" data-reveal style="--d:2">
-                        <span class="stat-num"><span class="counter" data-target="15">0</span>+</span>
+                        <span class="stat-num"><span class="counter" data-count="skills">0</span>+</span>
                         <span class="stat-label" data-i18n="stats.tech">tools &amp; technologieën</span>
                     </article>
 
                     <article class="card b-work" data-reveal style="--d:3">
                         <span class="b-emoji" aria-hidden="true">🍕</span>
-                        <h3 class="card-title" data-i18n="bento.workTitle">Ook aan het werk</h3>
-                        <p data-i18n="bento.workText">Sinds juli bij New York Pizza.</p>
+                        <h3 class="card-title" data-c="workTitle"></h3>
+                        <p data-c="workText"></p>
                     </article>
                 </div>
             </div>
@@ -201,72 +194,7 @@
                     <h2 class="section-title"><span data-i18n="exp.title1">Mijn</span> <mark data-i18n="exp.title2">pad</mark></h2>
                 </div>
 
-                <div class="jobs">
-                    <article class="job" data-reveal>
-                        <div class="job-meta">
-                            <span class="job-num">01</span>
-                            <span class="job-date">2026 – <span data-i18n="exp.now">heden</span></span>
-                            <span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> <span data-i18n="exp.current">Nu</span></span>
-                        </div>
-                        <div class="job-main">
-                            <h3 class="job-title" data-i18n="exp.competa.role">Stagiair Software Development</h3>
-                            <p class="job-org">Competa IT</p>
-                            <div class="tags"><span>TypeScript</span><span>Prisma</span><span>PostgreSQL</span><span>Postman</span></div>
-                        </div>
-                        <ul class="job-list">
-                            <li data-i18n="exp.competa.b1">Meewerken aan softwareprojecten binnen een professioneel ontwikkelteam</li>
-                            <li data-i18n="exp.competa.b2">Ontwikkelen met TypeScript, Prisma en PostgreSQL</li>
-                            <li data-i18n="exp.competa.b3">API's testen met Postman</li>
-                        </ul>
-                    </article>
-
-                    <article class="job" data-reveal>
-                        <div class="job-meta">
-                            <span class="job-num">02</span>
-                            <span class="job-date"><span data-i18n="exp.jul">jul</span> 2026 – <span data-i18n="exp.now">heden</span></span>
-                            <span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> <span data-i18n="exp.current">Nu</span></span>
-                        </div>
-                        <div class="job-main">
-                            <h3 class="job-title" data-i18n="exp.nyp.role">Medewerker</h3>
-                            <p class="job-org">New York Pizza</p>
-                        </div>
-                        <ul class="job-list">
-                            <li data-i18n="exp.nyp.b1">Bestellingen snel en nauwkeurig afhandelen</li>
-                            <li data-i18n="exp.nyp.b2">Klantvriendelijk werken, ook tijdens drukke diensten</li>
-                            <li data-i18n="exp.nyp.b3">Samenwerken in een team</li>
-                        </ul>
-                    </article>
-
-                    <article class="job" data-reveal>
-                        <div class="job-meta">
-                            <span class="job-num">03</span>
-                            <span class="job-date">2023 – 2027</span>
-                            <span class="tag" data-i18n="exp.education">Opleiding</span>
-                        </div>
-                        <div class="job-main">
-                            <h3 class="job-title" data-i18n="exp.roc.role">Software Developer · Niveau 4</h3>
-                            <p class="job-org">ROC Mondriaan · Delft</p>
-                        </div>
-                        <p class="job-text" data-i18n="exp.roc.text">Gewerkt met PHP, Symfony, Next.js, HTML, CSS, JavaScript, Bootstrap en Tailwind CSS. Ervaring met responsive websites, databases, front-end én back-end, en samenwerken via GitHub.</p>
-                    </article>
-
-                    <article class="job" data-reveal>
-                        <div class="job-meta">
-                            <span class="job-num">04</span>
-                            <span class="job-date"><span data-i18n="exp.feb">feb</span> 2023 – <span data-i18n="exp.dec">dec</span> 2025</span>
-                        </div>
-                        <div class="job-main">
-                            <h3 class="job-title" data-i18n="exp.lidl.role">Vakkenvuller / Verkoopmedewerker</h3>
-                            <p class="job-org">Lidl · Pijnacker</p>
-                        </div>
-                        <ul class="job-list">
-                            <li data-i18n="exp.lidl.b1">Schappen aanvullen en de winkel netjes houden</li>
-                            <li data-i18n="exp.lidl.b2">Klanten helpen en vragen beantwoorden</li>
-                            <li data-i18n="exp.lidl.b3">Kassawerkzaamheden uitvoeren</li>
-                            <li data-i18n="exp.lidl.b4">Samenwerken in een team en werken volgens planning</li>
-                        </ul>
-                    </article>
-                </div>
+                <div class="jobs" id="jobsList"></div>
             </div>
         </section>
 
@@ -279,42 +207,7 @@
                     <p class="section-sub" data-i18n-html="skills.sub">Alles met een <span class="new-sticker new-sticker-inline">Nieuw</span> sticker leer ik op dit moment.</p>
                 </div>
 
-                <div class="skill-rows">
-                    <div class="skill-row" data-reveal>
-                        <h3 class="skill-cat">Front-end</h3>
-                        <ul class="tiles">
-                            <li class="tile"><img src="img/icons/html5.svg" alt=""><span>HTML5</span></li>
-                            <li class="tile"><img src="img/icons/css3.svg" alt=""><span>CSS3</span></li>
-                            <li class="tile"><img src="img/icons/javascript.svg" alt=""><span>JavaScript</span></li>
-                            <li class="tile is-new"><img src="img/icons/typescript.svg" alt=""><span>TypeScript</span><em class="new-sticker" data-i18n="skills.new">Nieuw</em></li>
-                            <li class="tile"><img src="img/icons/nextjs.svg" alt=""><span>Next.js</span></li>
-                            <li class="tile"><img src="img/icons/tailwindcss.svg" alt=""><span>Tailwind</span></li>
-                            <li class="tile"><img src="img/icons/bootstrap.svg" alt=""><span>Bootstrap</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="skill-row" data-reveal>
-                        <h3 class="skill-cat" data-i18n="skills.backend">Back-end &amp; data</h3>
-                        <ul class="tiles">
-                            <li class="tile"><img src="img/icons/php.svg" alt=""><span>PHP</span></li>
-                            <li class="tile is-new"><img src="img/icons/laravel.svg" alt=""><span>Laravel</span><em class="new-sticker" data-i18n="skills.new">Nieuw</em></li>
-                            <li class="tile"><img src="img/icons/symfony.svg" alt=""><span>Symfony</span></li>
-                            <li class="tile is-new"><img src="img/icons/prisma.svg" alt=""><span>Prisma</span><em class="new-sticker" data-i18n="skills.new">Nieuw</em></li>
-                            <li class="tile is-new"><img src="img/icons/postgresql.svg" alt=""><span>PostgreSQL</span><em class="new-sticker" data-i18n="skills.new">Nieuw</em></li>
-                            <li class="tile"><img src="img/icons/mysql.svg" alt=""><span>MySQL</span></li>
-                        </ul>
-                    </div>
-
-                    <div class="skill-row" data-reveal>
-                        <h3 class="skill-cat" data-i18n="skills.tools">Tools &amp; workflow</h3>
-                        <ul class="tiles">
-                            <li class="tile is-new"><img src="img/icons/postman.svg" alt=""><span>Postman</span><em class="new-sticker" data-i18n="skills.new">Nieuw</em></li>
-                            <li class="tile"><img src="img/icons/git.svg" alt=""><span>Git</span></li>
-                            <li class="tile"><img src="img/icons/github.svg" alt=""><span>GitHub</span></li>
-                            <li class="tile"><img src="img/icons/linux.svg" alt=""><span>Linux</span></li>
-                        </ul>
-                    </div>
-                </div>
+                <div class="skill-rows" id="skillRows"></div>
             </div>
         </section>
 
@@ -333,86 +226,10 @@
                     </div>
                 </div>
 
-                <div class="projects" id="projectsGrid">
-                    <article class="project" data-category="web" data-reveal>
-                        <div class="project-thumb"><img src="img/projects/budget-buddy.png" alt="Budget Buddy" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">01</span><span class="tag">Web app</span></div>
-                            <h3 class="project-title">Budget Buddy</h3>
-                            <p class="project-desc" data-i18n="projects.bb">Persoonlijke finance-app waarmee gebruikers hun uitgaven en spaardoelen bijhouden. Schoolproject gebouwd met Symfony.</p>
-                            <div class="tags"><span>PHP</span><span>Symfony</span><span>MySQL</span><span>Bootstrap</span></div>
-                            <a href="https://github.com/ROCMondriaanTIN/sd24-project-p05-budget-buddy-geldmaatje" target="_blank" rel="noopener" class="btn btn-white btn-sm"><i class="fab fa-github"></i> <span data-i18n="projects.code">Bekijk code</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project" data-category="web" data-reveal style="--d:1">
-                        <div class="project-thumb"><img src="img/projects/SDG.png" alt="SDG Dashboard" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">02</span><span class="tag">Web app</span></div>
-                            <h3 class="project-title">SDG Dashboard</h3>
-                            <p class="project-desc" data-i18n="projects.sdg">Dashboard dat data over de Sustainable Development Goals (SDG's) verzamelt en overzichtelijk visualiseert.</p>
-                            <div class="tags"><span>Next.js</span><span>Tailwind</span><span>MySQL</span></div>
-                            <a href="https://github.com/ROCMondriaanTIN/sd24-project-p06-dashboard-future-builders" target="_blank" rel="noopener" class="btn btn-white btn-sm"><i class="fab fa-github"></i> <span data-i18n="projects.code">Bekijk code</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project" data-category="game" data-reveal>
-                        <div class="project-thumb"><img src="img/projects/connect.png" alt="Connect Four" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">03</span><span class="tag">Game</span></div>
-                            <h3 class="project-title">Connect Four</h3>
-                            <p class="project-desc" data-i18n="projects.c4">Strategisch spel voor twee spelers met win-detectie in alle richtingen.</p>
-                            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                            <a href="projects/4-op-rij.html" class="btn btn-green btn-sm"><i class="fas fa-play"></i> <span data-i18n="projects.play">Speel nu</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project" data-category="game" data-reveal style="--d:1">
-                        <div class="project-thumb"><img src="img/projects/higher-lower.png" alt="Higher / Lower" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">04</span><span class="tag">Game</span></div>
-                            <h3 class="project-title">Higher / Lower</h3>
-                            <p class="project-desc" data-i18n="projects.hl">Dobbelspel waarin je raadt of de volgende worp hoger of lager is, met credits, een spin-machine en een leaderboard.</p>
-                            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                            <a href="projects/hoger-lager.html" class="btn btn-green btn-sm"><i class="fas fa-play"></i> <span data-i18n="projects.play">Speel nu</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project" data-category="game" data-reveal>
-                        <div class="project-thumb"><img src="img/projects/whack.png" alt="Whack-a-Mole" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">05</span><span class="tag">Game</span></div>
-                            <h3 class="project-title">Whack-a-Mole</h3>
-                            <p class="project-desc" data-i18n="projects.wam">Arcade-game waarin je zoveel mogelijk mollen raakt binnen de tijdslimiet.</p>
-                            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                            <a href="projects/whack-a-mole.html" class="btn btn-green btn-sm"><i class="fas fa-play"></i> <span data-i18n="projects.play">Speel nu</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project" data-category="game" data-reveal style="--d:1">
-                        <div class="project-thumb"><img src="img/projects/tic-tac-toe.png" alt="Tic Tac Toe" loading="lazy"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">06</span><span class="tag">Game</span></div>
-                            <h3 class="project-title">Tic Tac Toe</h3>
-                            <p class="project-desc" data-i18n="projects.ttt">Klassiek boter-kaas-en-eieren voor twee spelers, met een strak en responsive design.</p>
-                            <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-                            <a href="projects/tic-tac-toe.html" class="btn btn-green btn-sm"><i class="fas fa-play"></i> <span data-i18n="projects.play">Speel nu</span></a>
-                        </div>
-                    </article>
-
-                    <article class="project project-soon" data-category="web" data-reveal>
-                        <div class="soon-stripes" aria-hidden="true"></div>
-                        <div class="project-info">
-                            <div class="project-top"><span class="project-num">07</span><span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> <span data-i18n="projects.soon">In ontwikkeling</span></span></div>
-                            <h3 class="project-title" data-i18n="projects.newTitle">Nieuw full-stack project</h3>
-                            <p class="project-desc" data-i18n="projects.newDesc">Mijn volgende project bouw ik met mijn nieuwe stack. Houd deze plek in de gaten!</p>
-                            <div class="tags"><span>Laravel</span><span>TypeScript</span><span>Prisma</span><span>PostgreSQL</span></div>
-                        </div>
-                    </article>
-                </div>
+                <div class="projects" id="projectsGrid"></div>
 
                 <div class="more" data-reveal>
-                    <a href="https://github.com/KhalidBaker1" target="_blank" rel="noopener" class="btn btn-black btn-lg"><i class="fab fa-github"></i> <span data-i18n="projects.more">Meer op GitHub</span></a>
+                    <a href="https://github.com/KhalidBaker1" target="_blank" rel="noopener" class="btn btn-black btn-lg" data-contact="github"><i class="fab fa-github"></i> <span data-i18n="projects.more">Meer op GitHub</span></a>
                 </div>
             </div>
         </section>
@@ -427,16 +244,16 @@
                 </div>
 
                 <div class="email-row" data-reveal>
-                    <a href="mailto:khalidbaker21@gmail.com" class="email-big">khalidbaker21@gmail.com</a>
-                    <button type="button" class="btn btn-black copy-btn" id="copyEmail" data-email="khalidbaker21@gmail.com" aria-label="Kopieer e-mailadres">
+                    <a href="#" class="email-big" data-contact="email" data-contact-text></a>
+                    <button type="button" class="btn btn-black copy-btn" id="copyEmail" aria-label="Kopieer e-mailadres">
                         <i class="far fa-copy"></i> <span data-i18n="contact.copy">Kopieer</span>
                     </button>
                 </div>
 
                 <div class="contact-links" data-reveal>
-                    <a href="tel:+31638517900" class="btn btn-white btn-lg"><i class="fas fa-phone"></i> 06 38517900</a>
-                    <a href="https://www.linkedin.com/in/khalid-baker-0770a5367" target="_blank" rel="noopener" class="btn btn-white btn-lg"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
-                    <a href="https://github.com/KhalidBaker1" target="_blank" rel="noopener" class="btn btn-white btn-lg"><i class="fab fa-github"></i> GitHub</a>
+                    <a href="#" class="btn btn-white btn-lg" data-contact="phone"><i class="fas fa-phone"></i> <span data-contact-text></span></a>
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-white btn-lg" data-contact="linkedin"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-white btn-lg" data-contact="github"><i class="fab fa-github"></i> GitHub</a>
                     <a href="docs/Khalid-Baker-CV.pdf" download class="btn btn-black btn-lg"><i class="fas fa-file-arrow-down"></i> <span data-i18n="contact.download">Download CV</span></a>
                 </div>
             </div>
@@ -451,9 +268,9 @@
         <div class="container footer-inner">
             <p class="footer-text">&copy; <span id="year">2026</span> Khalid Baker · <span data-i18n="footer.made">Gebouwd met ❤️ en veel koffie</span></p>
             <div class="footer-socials">
-                <a href="https://github.com/KhalidBaker1" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/khalid-baker-0770a5367" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-                <a href="mailto:khalidbaker21@gmail.com" aria-label="E-mail"><i class="fas fa-envelope"></i></a>
+                <a href="#" target="_blank" rel="noopener" aria-label="GitHub" data-contact="github"><i class="fab fa-github"></i></a>
+                <a href="#" target="_blank" rel="noopener" aria-label="LinkedIn" data-contact="linkedin"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" aria-label="E-mail" data-contact="email"><i class="fas fa-envelope"></i></a>
                 <a href="#home" class="to-top" aria-label="Terug naar boven"><i class="fas fa-arrow-up"></i></a>
             </div>
         </div>
@@ -461,6 +278,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="data/content.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

@@ -11,6 +11,12 @@ module.exports = cms.route({
     const { password, remember } = await cms.readJson(req);
     if (!cms.passwordMatches(password)) {
       await cms.sleep(800); // maakt wachtwoorden raden traag
+      if (cms.looksLikeGithubToken(password)) {
+        throw cms.httpError(
+          401,
+          'Dit is je GitHub-token, niet je wachtwoord. Log in met het wachtwoord dat bij CMS_PASSWORD in Vercel staat.',
+        );
+      }
       throw cms.httpError(401, 'Dat wachtwoord klopt niet.');
     }
 

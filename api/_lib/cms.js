@@ -50,8 +50,11 @@ function send(res, status, data) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Instelling uit Vercel, zonder per ongeluk meegeplakte spaties of enters
+const env = (name) => String(process.env[name] || '').trim();
+
 function configError() {
-  const missing = ['CMS_PASSWORD', 'GITHUB_TOKEN'].filter((key) => !process.env[key]);
+  const missing = ['CMS_PASSWORD', 'GITHUB_TOKEN'].filter((key) => !env(key));
   return missing.length ? `Het CMS is nog niet ingesteld. Ontbrekend in Vercel: ${missing.join(', ')}.` : '';
 }
 
@@ -101,17 +104,20 @@ function sha256(value) {
 }
 
 function passwordMatches(input) {
-  const expected = process.env.CMS_PASSWORD;
+  const expected = env('CMS_PASSWORD');
   if (!expected || typeof input !== 'string') return false;
-  return crypto.timingSafeEqual(sha256(input), sha256(expected));
+  return crypto.timingSafeEqual(sha256(input.trim()), sha256(expected));
 }
+
+// Veelgemaakte vergissing: het GitHub-token intypen in plaats van het wachtwoord
+const looksLikeGithubToken = (input) => typeof input === 'string' && /^(github_pat_|gh[pousr]_)/.test(input.trim());
 
 // Een nieuw wachtwoord maakt alle bestaande sessies ongeldig
 function signingKey() {
-  const secret = process.env.CMS_SECRET || process.env.GITHUB_TOKEN || '';
+  const secret = env('CMS_SECRET') || env('GITHUB_TOKEN');
   return crypto
     .createHmac('sha256', secret)
-    .update('kb-cms-session-v1:' + sha256(process.env.CMS_PASSWORD || '').toString('hex'))
+    .update('kb-cms-session-v1:' + sha256(env('CMS_PASSWORD')).toString('hex'))
     .digest();
 }
 
@@ -190,7 +196,7 @@ async function github(path, { method = 'GET', body } = {}) {
       method,
       headers: {
         Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        Authorization: `Bearer ${env('GITHUB_TOKEN')}`,
         'X-GitHub-Api-Version': '2022-11-28',
         'User-Agent': 'kb-portfolio-cms',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
@@ -343,6 +349,7 @@ module.exports = {
   httpError,
   isAuthenticated,
   loadContent,
+  looksLikeGithubToken,
   passwordMatches,
   readJson,
   requireAuth,

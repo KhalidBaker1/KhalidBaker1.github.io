@@ -160,7 +160,7 @@ window.SITE_CONTENT = {
         "nl": "2023 – 2027",
         "en": "2023 – 2027"
       },
-      "current": false,
+      "current": true,
       "label": {
         "nl": "Opleiding",
         "en": "Education"

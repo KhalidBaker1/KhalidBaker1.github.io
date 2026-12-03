@@ -18,8 +18,8 @@ window.SITE_CONTENT = {
       "en": "Software developer in training (MBO level 4) at ROC Mondriaan and intern at Competa IT. From front-end to back-end, with Laravel, TypeScript, Prisma and PostgreSQL."
     },
     "aboutLead": {
-      "nl": "Ik ben Khalid: een gemotiveerde en positief ingestelde developer in opleiding, oorspronkelijk afkomstig uit Koerdistan.",
-      "en": "I'm Khalid: a motivated and positive developer in training, originally from Kurdistan."
+      "nl": "Ik ben Khalid: een gemotiveerde en positief ingestelde developer in opleiding, oorspronkelijk afkomstig uit Syrië.",
+      "en": "I'm Khalid: a motivated and positive developer in training, originally from Syria."
     },
     "aboutP1": {
       "nl": "Wat begon met een fascinatie voor games, is uitgegroeid tot een passie voor het bouwen van complete webapplicaties. Op school werk ik met PHP, Symfony, Next.js en Tailwind CSS, en ik ontwikkel zowel front-end als back-end.",
@@ -57,20 +57,49 @@ window.SITE_CONTENT = {
     "github": "https://github.com/KhalidBaker1"
   },
   "learning": [
-    { "name": "Laravel", "icon": "img/icons/laravel.svg" },
-    { "name": "TypeScript", "icon": "img/icons/typescript.svg" },
-    { "name": "Prisma", "icon": "img/icons/prisma.svg" },
-    { "name": "PostgreSQL", "icon": "img/icons/postgresql.svg" },
-    { "name": "Postman", "icon": "img/icons/postman.svg" }
+    {
+      "name": "Laravel",
+      "icon": "img/icons/laravel.svg"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "img/icons/typescript.svg"
+    },
+    {
+      "name": "Prisma",
+      "icon": "img/icons/prisma.svg"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "img/icons/postgresql.svg"
+    },
+    {
+      "name": "Postman",
+      "icon": "img/icons/postman.svg"
+    }
   ],
   "experience": [
     {
-      "title": { "nl": "Stagiair Software Development", "en": "Software Development Intern" },
+      "title": {
+        "nl": "Stagiair Software Development",
+        "en": "Software Development Intern"
+      },
       "org": "Competa IT",
-      "period": { "nl": "2026 – heden", "en": "2026 – present" },
+      "period": {
+        "nl": "2026 – heden",
+        "en": "2026 – present"
+      },
       "current": true,
-      "label": { "nl": "", "en": "" },
-      "tech": ["TypeScript", "Prisma", "PostgreSQL", "Postman"],
+      "label": {
+        "nl": "",
+        "en": ""
+      },
+      "tech": [
+        "TypeScript",
+        "Prisma",
+        "PostgreSQL",
+        "Postman"
+      ],
       "bullets": {
         "nl": [
           "Meewerken aan softwareprojecten binnen een professioneel ontwikkelteam",
@@ -83,14 +112,26 @@ window.SITE_CONTENT = {
           "Testing APIs with Postman"
         ]
       },
-      "text": { "nl": "", "en": "" }
+      "text": {
+        "nl": "",
+        "en": ""
+      }
     },
     {
-      "title": { "nl": "Medewerker", "en": "Team member" },
+      "title": {
+        "nl": "Medewerker",
+        "en": "Team member"
+      },
       "org": "New York Pizza",
-      "period": { "nl": "jul 2026 – heden", "en": "Jul 2026 – present" },
+      "period": {
+        "nl": "jul 2026 – heden",
+        "en": "Jul 2026 – present"
+      },
       "current": true,
-      "label": { "nl": "", "en": "" },
+      "label": {
+        "nl": "",
+        "en": ""
+      },
       "tech": [],
       "bullets": {
         "nl": [
@@ -104,27 +145,51 @@ window.SITE_CONTENT = {
           "Working together as a team"
         ]
       },
-      "text": { "nl": "", "en": "" }
+      "text": {
+        "nl": "",
+        "en": ""
+      }
     },
     {
-      "title": { "nl": "Software Developer · Niveau 4", "en": "Software Developer · Level 4" },
+      "title": {
+        "nl": "Software Developer · Niveau 4",
+        "en": "Software Developer · Level 4"
+      },
       "org": "ROC Mondriaan · Delft",
-      "period": { "nl": "2023 – 2027", "en": "2023 – 2027" },
+      "period": {
+        "nl": "2023 – 2027",
+        "en": "2023 – 2027"
+      },
       "current": false,
-      "label": { "nl": "Opleiding", "en": "Education" },
+      "label": {
+        "nl": "Opleiding",
+        "en": "Education"
+      },
       "tech": [],
-      "bullets": { "nl": [], "en": [] },
+      "bullets": {
+        "nl": [],
+        "en": []
+      },
       "text": {
         "nl": "Gewerkt met PHP, Symfony, Next.js, HTML, CSS, JavaScript, Bootstrap en Tailwind CSS. Ervaring met responsive websites, databases, front-end én back-end, en samenwerken via GitHub.",
         "en": "Worked with PHP, Symfony, Next.js, HTML, CSS, JavaScript, Bootstrap and Tailwind CSS. Experience with responsive websites, databases, front-end and back-end, and collaborating via GitHub."
       }
     },
     {
-      "title": { "nl": "Vakkenvuller / Verkoopmedewerker", "en": "Shelf Stocker / Sales Associate" },
+      "title": {
+        "nl": "Vakkenvuller / Verkoopmedewerker",
+        "en": "Shelf Stocker / Sales Associate"
+      },
       "org": "Lidl · Pijnacker",
-      "period": { "nl": "feb 2023 – dec 2025", "en": "Feb 2023 – Dec 2025" },
+      "period": {
+        "nl": "feb 2023 – dec 2025",
+        "en": "Feb 2023 – Dec 2025"
+      },
       "current": false,
-      "label": { "nl": "", "en": "" },
+      "label": {
+        "nl": "",
+        "en": ""
+      },
       "tech": [],
       "bullets": {
         "nl": [
@@ -140,40 +205,120 @@ window.SITE_CONTENT = {
           "Working as a team and following the schedule"
         ]
       },
-      "text": { "nl": "", "en": "" }
+      "text": {
+        "nl": "",
+        "en": ""
+      }
     }
   ],
   "skills": [
     {
-      "name": { "nl": "Front-end", "en": "Front-end" },
+      "name": {
+        "nl": "Front-end",
+        "en": "Front-end"
+      },
       "items": [
-        { "name": "HTML5", "icon": "img/icons/html5.svg", "isNew": false },
-        { "name": "CSS3", "icon": "img/icons/css3.svg", "isNew": false },
-        { "name": "JavaScript", "icon": "img/icons/javascript.svg", "isNew": false },
-        { "name": "TypeScript", "icon": "img/icons/typescript.svg", "isNew": true },
-        { "name": "Next.js", "icon": "img/icons/nextjs.svg", "isNew": false },
-        { "name": "Tailwind", "icon": "img/icons/tailwindcss.svg", "isNew": false },
-        { "name": "Bootstrap", "icon": "img/icons/bootstrap.svg", "isNew": false }
+        {
+          "name": "HTML5",
+          "icon": "img/icons/html5.svg",
+          "isNew": false
+        },
+        {
+          "name": "CSS3",
+          "icon": "img/icons/css3.svg",
+          "isNew": false
+        },
+        {
+          "name": "JavaScript",
+          "icon": "img/icons/javascript.svg",
+          "isNew": false
+        },
+        {
+          "name": "TypeScript",
+          "icon": "img/icons/typescript.svg",
+          "isNew": true
+        },
+        {
+          "name": "Next.js",
+          "icon": "img/icons/nextjs.svg",
+          "isNew": false
+        },
+        {
+          "name": "Tailwind",
+          "icon": "img/icons/tailwindcss.svg",
+          "isNew": false
+        },
+        {
+          "name": "Bootstrap",
+          "icon": "img/icons/bootstrap.svg",
+          "isNew": false
+        }
       ]
     },
     {
-      "name": { "nl": "Back-end & data", "en": "Back-end & data" },
+      "name": {
+        "nl": "Back-end & data",
+        "en": "Back-end & data"
+      },
       "items": [
-        { "name": "PHP", "icon": "img/icons/php.svg", "isNew": false },
-        { "name": "Laravel", "icon": "img/icons/laravel.svg", "isNew": true },
-        { "name": "Symfony", "icon": "img/icons/symfony.svg", "isNew": false },
-        { "name": "Prisma", "icon": "img/icons/prisma.svg", "isNew": true },
-        { "name": "PostgreSQL", "icon": "img/icons/postgresql.svg", "isNew": true },
-        { "name": "MySQL", "icon": "img/icons/mysql.svg", "isNew": false }
+        {
+          "name": "PHP",
+          "icon": "img/icons/php.svg",
+          "isNew": false
+        },
+        {
+          "name": "Laravel",
+          "icon": "img/icons/laravel.svg",
+          "isNew": true
+        },
+        {
+          "name": "Symfony",
+          "icon": "img/icons/symfony.svg",
+          "isNew": false
+        },
+        {
+          "name": "Prisma",
+          "icon": "img/icons/prisma.svg",
+          "isNew": true
+        },
+        {
+          "name": "PostgreSQL",
+          "icon": "img/icons/postgresql.svg",
+          "isNew": true
+        },
+        {
+          "name": "MySQL",
+          "icon": "img/icons/mysql.svg",
+          "isNew": false
+        }
       ]
     },
     {
-      "name": { "nl": "Tools & workflow", "en": "Tools & workflow" },
+      "name": {
+        "nl": "Tools & workflow",
+        "en": "Tools & workflow"
+      },
       "items": [
-        { "name": "Postman", "icon": "img/icons/postman.svg", "isNew": true },
-        { "name": "Git", "icon": "img/icons/git.svg", "isNew": false },
-        { "name": "GitHub", "icon": "img/icons/github.svg", "isNew": false },
-        { "name": "Linux", "icon": "img/icons/linux.svg", "isNew": false }
+        {
+          "name": "Postman",
+          "icon": "img/icons/postman.svg",
+          "isNew": true
+        },
+        {
+          "name": "Git",
+          "icon": "img/icons/git.svg",
+          "isNew": false
+        },
+        {
+          "name": "GitHub",
+          "icon": "img/icons/github.svg",
+          "isNew": false
+        },
+        {
+          "name": "Linux",
+          "icon": "img/icons/linux.svg",
+          "isNew": false
+        }
       ]
     }
   ],
@@ -187,7 +332,12 @@ window.SITE_CONTENT = {
         "nl": "Persoonlijke finance-app waarmee gebruikers hun uitgaven en spaardoelen bijhouden. Schoolproject gebouwd met Symfony.",
         "en": "Personal finance app that helps users keep track of their expenses and savings goals. School project built with Symfony."
       },
-      "tech": ["PHP", "Symfony", "MySQL", "Bootstrap"],
+      "tech": [
+        "PHP",
+        "Symfony",
+        "MySQL",
+        "Bootstrap"
+      ],
       "linkType": "code",
       "link": "https://github.com/ROCMondriaanTIN/sd24-project-p05-budget-buddy-geldmaatje"
     },
@@ -200,7 +350,11 @@ window.SITE_CONTENT = {
         "nl": "Dashboard dat data over de Sustainable Development Goals (SDG's) verzamelt en overzichtelijk visualiseert.",
         "en": "Dashboard that collects and clearly visualises data about the Sustainable Development Goals (SDGs)."
       },
-      "tech": ["Next.js", "Tailwind", "MySQL"],
+      "tech": [
+        "Next.js",
+        "Tailwind",
+        "MySQL"
+      ],
       "linkType": "code",
       "link": "https://github.com/ROCMondriaanTIN/sd24-project-p06-dashboard-future-builders"
     },
@@ -213,7 +367,11 @@ window.SITE_CONTENT = {
         "nl": "Strategisch spel voor twee spelers met win-detectie in alle richtingen.",
         "en": "Strategic two-player game with win detection in every direction."
       },
-      "tech": ["HTML", "CSS", "JavaScript"],
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "linkType": "play",
       "link": "projects/4-op-rij.html"
     },
@@ -226,7 +384,11 @@ window.SITE_CONTENT = {
         "nl": "Dobbelspel waarin je raadt of de volgende worp hoger of lager is, met credits, een spin-machine en een leaderboard.",
         "en": "Dice game where you guess whether the next roll is higher or lower, with credits, a spin machine and a leaderboard."
       },
-      "tech": ["HTML", "CSS", "JavaScript"],
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "linkType": "play",
       "link": "projects/hoger-lager.html"
     },
@@ -239,7 +401,11 @@ window.SITE_CONTENT = {
         "nl": "Arcade-game waarin je zoveel mogelijk mollen raakt binnen de tijdslimiet.",
         "en": "Arcade game where you hit as many moles as you can before time runs out."
       },
-      "tech": ["HTML", "CSS", "JavaScript"],
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "linkType": "play",
       "link": "projects/whack-a-mole.html"
     },
@@ -252,12 +418,19 @@ window.SITE_CONTENT = {
         "nl": "Klassiek boter-kaas-en-eieren voor twee spelers, met een strak en responsive design.",
         "en": "The classic two-player game, with a clean and responsive design."
       },
-      "tech": ["HTML", "CSS", "JavaScript"],
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "linkType": "play",
       "link": "projects/tic-tac-toe.html"
     },
     {
-      "title": { "nl": "Nieuw full-stack project", "en": "New full-stack project" },
+      "title": {
+        "nl": "Nieuw full-stack project",
+        "en": "New full-stack project"
+      },
       "category": "web",
       "soon": true,
       "image": "",
@@ -265,7 +438,12 @@ window.SITE_CONTENT = {
         "nl": "Mijn volgende project bouw ik met mijn nieuwe stack. Houd deze plek in de gaten!",
         "en": "I'm building my next project with my new stack. Keep an eye on this spot!"
       },
-      "tech": ["Laravel", "TypeScript", "Prisma", "PostgreSQL"],
+      "tech": [
+        "Laravel",
+        "TypeScript",
+        "Prisma",
+        "PostgreSQL"
+      ],
       "linkType": "none",
       "link": ""
     }

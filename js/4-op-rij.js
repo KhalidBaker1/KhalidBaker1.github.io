@@ -1,298 +1,227 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // Game constants
+// Vier op een rij voor twee spelers (muis, touch of toetsenbord)
+(() => {
+  'use strict';
+
   const ROWS = 6;
   const COLS = 7;
- 
-  // Game state
-  let currentPlayer = 'red';
-  let gameBoard = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-  let gameActive = true;
-  let scores = {
-    red: 0,
-    yellow: 0
+  const PLAYERS = {
+    red: { name: 'Rood', className: 'text-red' },
+    yellow: { name: 'Geel', className: 'text-yellow' },
   };
+  const DIRECTIONS = [
+    [0, 1], // horizontaal
+    [1, 0], // verticaal
+    [1, 1], // diagonaal naar rechtsonder
+    [1, -1], // diagonaal naar linksonder
+  ];
+
+  const $ = (selector) => document.querySelector(selector);
+  const boardEl = $('#board');
+  const currentPlayerEl = $('#current-player');
+  const currentDiscEl = $('#current-disc');
+  const statusEl = $('#game-status');
+  const scoreEls = { red: $('#score-red'), yellow: $('#score-yellow') };
+  const soundToggle = $('#sound-toggle');
+  const modal = $('#win-modal');
+  const modalTitle = $('#win-title');
+  const modalPlayer = $('#win-player');
+  const columnButtons = Array.from(document.querySelectorAll('.column-indicator'));
+  const sounds = { drop: $('#drop-sound'), win: $('#win-sound'), draw: $('#draw-sound') };
+
+  let board = [];
+  let currentPlayer = 'red';
+  let gameActive = true;
   let soundEnabled = true;
- 
-  // DOM elements using querySelector
-  const boardElement = document.querySelector('#board');
-  const currentPlayerElement = document.querySelector('#current-player');
-  const scoreRedElement = document.querySelector('#score-red');
-  const scoreYellowElement = document.querySelector('#score-yellow');
-  const gameStatusElement = document.querySelector('#game-status');
-  const resetButton = document.querySelector('#reset-btn');
-  const soundToggleButton = document.querySelector('#sound-toggle');
-  const winModal = document.querySelector('#win-modal');
-  const winTitle = document.querySelector('#win-title');
-  const winPlayerElement = document.querySelector('#win-player');
-  const playAgainButton = document.querySelector('#play-again-btn');
-  const closeModalButton = document.querySelector('#close-modal-btn');
-  const columnIndicators = document.querySelectorAll('.column-indicator');
- 
-  // Audio elements
-  const dropSound = document.querySelector('#drop-sound');
-  const winSound = document.querySelector('#win-sound');
-  const drawSound = document.querySelector('#draw-sound');
- 
-  // Initialize the game
-  function initGame() {
-    createBoard();
-    updateUI();
-    setupEventListeners();
-    setupKeyboardControls();
-  }
- 
-  // Create the game board
+  let highlightedCol = -1;
+  let statusTimer = null;
+  const scores = { red: 0, yellow: 0 };
+
+  /* ---------- Weergave ---------- */
+
   function createBoard() {
-    boardElement.innerHTML = '';
-   
+    boardEl.replaceChildren();
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
         const cell = document.createElement('div');
-        cell.classList.add('cell');
-        cell.dataset.row = row;
-        cell.dataset.col = col;
-        cell.addEventListener('click', () => handleColumnClick(col));
-        boardElement.appendChild(cell);
+        cell.className = 'cell';
+        cell.dataset.row = String(row);
+        cell.dataset.col = String(col);
+        boardEl.appendChild(cell);
       }
     }
   }
- 
-  // Update UI elements
+
+  const cellAt = (row, col) => boardEl.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+
+  function setStatus(text, className) {
+    statusEl.textContent = text;
+    statusEl.className = `game-status ${className}`;
+  }
+
   function updateUI() {
-    currentPlayerElement.textContent = currentPlayer === 'red' ? 'Rood' : 'Geel';
-    currentPlayerElement.style.color = currentPlayer === 'red' ? '#ff6b6b' : '#fdcb6e';
-   
-    scoreRedElement.textContent = scores.red;
-    scoreYellowElement.textContent = scores.yellow;
-   
-    if (gameActive) {
-      gameStatusElement.textContent = `Speler ${currentPlayer === 'red' ? 'Rood' : 'Geel'} is aan de beurt`;
-      gameStatusElement.style.color = currentPlayer === 'red' ? '#ff6b6b' : '#fdcb6e';
-    }
+    const player = PLAYERS[currentPlayer];
+    currentPlayerEl.textContent = player.name;
+    currentPlayerEl.className = player.className;
+    currentDiscEl.className = `disc-indicator ${currentPlayer}`;
+    scoreEls.red.textContent = String(scores.red);
+    scoreEls.yellow.textContent = String(scores.yellow);
+    if (gameActive) setStatus(`Speler ${player.name} is aan de beurt`, player.className);
   }
- 
-  // Setup event listeners
-  function setupEventListeners() {
-    resetButton.addEventListener('click', resetGame);
-   
-    soundToggleButton.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleButton.classList.toggle('sound-on', soundEnabled);
-      soundToggleButton.classList.toggle('sound-off', !soundEnabled);
-      soundToggleButton.innerHTML = soundEnabled
-        ? '<i class="fas fa-volume-up"></i> Geluid Aan'
-        : '<i class="fas fa-volume-mute"></i> Geluid Uit';
-    });
-   
-    playAgainButton.addEventListener('click', () => {
-      winModal.style.display = 'none';
-      resetGame();
-    });
-   
-    closeModalButton.addEventListener('click', () => {
-      winModal.style.display = 'none';
-      window.location.href = '/index.html';
-    });
-   
-    // Column indicators
-    columnIndicators.forEach(indicator => {
-      indicator.addEventListener('click', () => {
-        const col = parseInt(indicator.dataset.col);
-        handleColumnClick(col);
-      });
-    });
+
+  function playSound(name) {
+    const sound = sounds[name];
+    if (!soundEnabled || !sound) return;
+    sound.currentTime = 0;
+    sound.play().catch(() => {}); // geluid is extra: geen probleem als het niet laadt
   }
- 
-  // Setup keyboard controls
-  function setupKeyboardControls() {
-    document.addEventListener('keydown', (event) => {
-      if (!gameActive) return;
-     
-      let col = -1;
-     
-      switch(event.key) {
-        case '1': col = 0; break;
-        case '2': col = 1; break;
-        case '3': col = 2; break;
-        case '4': col = 3; break;
-        case '5': col = 4; break;
-        case '6': col = 5; break;
-        case '7': col = 6; break;
-        case 'ArrowLeft':
-          highlightColumn(-1);
-          break;
-        case 'ArrowRight':
-          highlightColumn(1);
-          break;
-        case 'Enter':
-        case ' ':
-          const highlighted = document.querySelector('.column-indicator.highlighted');
-          if (highlighted) {
-            col = parseInt(highlighted.dataset.col);
-          }
-          break;
-      }
-     
-      if (col !== -1) {
-        handleColumnClick(col);
-      }
-    });
+
+  function showModal(title, discs) {
+    modalTitle.textContent = title;
+    modalPlayer.replaceChildren(
+      ...discs.map((color) => {
+        const disc = document.createElement('div');
+        disc.className = `disc-indicator ${color} big`;
+        return disc;
+      }),
+    );
+    modal.classList.add('is-open');
+    $('#play-again-btn').focus();
   }
- 
-  // Highlight column with arrow keys
-  let currentHighlighted = 0;
- 
-  function highlightColumn(direction) {
-    columnIndicators[currentHighlighted].classList.remove('highlighted');
-   
-    currentHighlighted += direction;
-    if (currentHighlighted < 0) currentHighlighted = COLS - 1;
-    if (currentHighlighted >= COLS) currentHighlighted = 0;
-   
-    columnIndicators[currentHighlighted].classList.add('highlighted');
-  }
- 
-  // Handle column click
-  function handleColumnClick(col) {
-    if (!gameActive) return;
-   
-    const row = findAvailableRow(col);
-    if (row !== -1) {
-      placeDisc(row, col);
-     
-      if (checkWin(row, col)) {
-        gameActive = false;
-        scores[currentPlayer]++;
-        showWinModal(currentPlayer);
-        if (soundEnabled) winSound.play();
-      } else if (isBoardFull()) {
-        gameActive = false;
-        showDrawModal();
-        if (soundEnabled) drawSound.play();
-      } else {
-        currentPlayer = currentPlayer === 'red' ? 'yellow' : 'red';
-        updateUI();
-      }
-    } else {
-      gameStatusElement.textContent = 'Deze kolom is vol! Kies een andere kolom.';
-      gameStatusElement.style.color = '#ff7675';
-      setTimeout(() => updateUI(), 1500);
-    }
-  }
- 
-  // Find available row in column
+
+  /* ---------- Spelregels ---------- */
+
   function findAvailableRow(col) {
     for (let row = ROWS - 1; row >= 0; row--) {
-      if (!gameBoard[row][col]) {
-        return row;
-      }
+      if (!board[row][col]) return row;
     }
     return -1;
   }
- 
-  // Place disc on board
-  function placeDisc(row, col) {
-    gameBoard[row][col] = currentPlayer;
-   
-    const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
-    const disc = document.createElement('div');
-    disc.classList.add('disc', currentPlayer);
-   
-    if (soundEnabled) {
-      dropSound.currentTime = 0;
-      dropSound.play();
+
+  function countDirection(row, col, dRow, dCol) {
+    let count = 0;
+    let r = row + dRow;
+    let c = col + dCol;
+    while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === currentPlayer) {
+      count++;
+      r += dRow;
+      c += dCol;
     }
-   
-    cell.appendChild(disc);
+    return count;
   }
- 
-  // Check for win
+
+  function highlightLine(row, col, dRow, dCol) {
+    let r = row;
+    let c = col;
+    while (r >= 0 && r < ROWS && c >= 0 && c < COLS && board[r][c] === currentPlayer) {
+      cellAt(r, c).querySelector('.disc').classList.add('winning');
+      r += dRow;
+      c += dCol;
+    }
+  }
+
   function checkWin(row, col) {
-    const directions = [
-      [0, 1],   // Horizontal
-      [1, 0],   // Vertical
-      [1, 1],   // Diagonal down-right
-      [1, -1]   // Diagonal down-left
-    ];
-   
-    for (const [dx, dy] of directions) {
-      let count = 1;
-     
-      count += countDirection(row, col, dx, dy);
-      count += countDirection(row, col, -dx, -dy);
-     
+    for (const [dRow, dCol] of DIRECTIONS) {
+      const count = 1 + countDirection(row, col, dRow, dCol) + countDirection(row, col, -dRow, -dCol);
       if (count >= 4) {
-        highlightWinningDiscs(row, col, dx, dy);
-        highlightWinningDiscs(row, col, -dx, -dy);
+        highlightLine(row, col, dRow, dCol);
+        highlightLine(row, col, -dRow, -dCol);
         return true;
       }
     }
-   
     return false;
   }
- 
-  // Count discs in direction
-  function countDirection(row, col, dx, dy) {
-    let count = 0;
-    let r = row + dx;
-    let c = col + dy;
-   
-    while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === currentPlayer) {
-      count++;
-      r += dx;
-      c += dy;
+
+  const isBoardFull = () => board.every((row) => row.every(Boolean));
+
+  function dropDisc(col) {
+    if (!gameActive) return;
+
+    const row = findAvailableRow(col);
+    if (row === -1) {
+      setStatus('Deze kolom is vol! Kies een andere kolom.', 'text-warning');
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(updateUI, 1500);
+      return;
     }
-   
-    return count;
-  }
- 
-  // Highlight winning discs
-  function highlightWinningDiscs(row, col, dx, dy) {
-    let r = row;
-    let c = col;
-   
-    while (r >= 0 && r < ROWS && c >= 0 && c < COLS && gameBoard[r][c] === currentPlayer) {
-      const disc = document.querySelector(`.cell[data-row="${r}"][data-col="${c}"] .disc`);
-      disc.classList.add('winning');
-      disc.style.setProperty('--win-color', currentPlayer === 'red' ? '#ff6b6b' : '#fdcb6e');
-      r += dx;
-      c += dy;
+
+    board[row][col] = currentPlayer;
+    const disc = document.createElement('div');
+    disc.className = `disc ${currentPlayer}`;
+    cellAt(row, col).appendChild(disc);
+    playSound('drop');
+
+    if (checkWin(row, col)) {
+      gameActive = false;
+      scores[currentPlayer]++;
+      updateUI();
+      playSound('win');
+      showModal(`${PLAYERS[currentPlayer].name} wint!`, [currentPlayer]);
+    } else if (isBoardFull()) {
+      gameActive = false;
+      playSound('draw');
+      showModal('Gelijkspel!', ['red', 'yellow']);
+    } else {
+      currentPlayer = currentPlayer === 'red' ? 'yellow' : 'red';
+      updateUI();
     }
   }
- 
-  // Check if board is full
-  function isBoardFull() {
-    return gameBoard.every(row => row.every(cell => cell !== null));
+
+  /* ---------- Bediening ---------- */
+
+  function highlightColumn(col) {
+    columnButtons.forEach((button, i) => button.classList.toggle('highlighted', i === col));
+    highlightedCol = col;
   }
- 
-  // Show win modal
-  function showWinModal(winner) {
-    winTitle.textContent = `${winner === 'red' ? 'Rood' : 'Geel'} wint!`;
-    winPlayerElement.innerHTML = `<div class="disc-indicator ${winner} big"></div>`;
-    winModal.style.display = 'flex';
+
+  function handleKey(event) {
+    if (!gameActive || modal.classList.contains('is-open')) return;
+
+    if (/^[1-7]$/.test(event.key)) {
+      dropDisc(Number(event.key) - 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      const start = highlightedCol === -1 ? (step === 1 ? -1 : 0) : highlightedCol;
+      highlightColumn((start + step + COLS) % COLS);
+    } else if ((event.key === 'Enter' || event.key === ' ') && highlightedCol !== -1) {
+      if (event.target.closest('button, a')) return; // knoppen doen zelf al iets met Enter/spatie
+      event.preventDefault();
+      dropDisc(highlightedCol);
+    }
   }
- 
-  // Show draw modal
-  function showDrawModal() {
-    winTitle.textContent = 'Gelijkspel!';
-    winPlayerElement.innerHTML = `
-      <div style="display: flex; gap: 20px; justify-content: center;">
-        <div class="disc-indicator red big"></div>
-        <div class="disc-indicator yellow big"></div>
-      </div>
-    `;
-    winModal.style.display = 'flex';
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    soundToggle.classList.toggle('sound-on', soundEnabled);
+    soundToggle.classList.toggle('sound-off', !soundEnabled);
+    soundToggle.innerHTML = soundEnabled
+      ? '<i class="fas fa-volume-up"></i> Geluid aan'
+      : '<i class="fas fa-volume-mute"></i> Geluid uit';
   }
- 
-  // Reset game
+
   function resetGame() {
-    gameBoard = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     currentPlayer = 'red';
     gameActive = true;
+    modal.classList.remove('is-open');
     createBoard();
     updateUI();
   }
- 
-  // Initialize the game
-  initGame();
-});
+
+  boardEl.addEventListener('click', (event) => {
+    const cell = event.target.closest('.cell');
+    if (cell) dropDisc(Number(cell.dataset.col));
+  });
+  columnButtons.forEach((button) => {
+    button.addEventListener('click', () => dropDisc(Number(button.dataset.col)));
+  });
+  document.addEventListener('keydown', handleKey);
+  $('#reset-btn').addEventListener('click', resetGame);
+  $('#play-again-btn').addEventListener('click', resetGame);
+  $('#close-modal-btn').addEventListener('click', () => {
+    window.location.href = '../index.html#projects';
+  });
+  soundToggle.addEventListener('click', toggleSound);
+
+  resetGame();
+})();

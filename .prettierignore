@@ -1,0 +1,6 @@
+# Wordt door het CMS geschreven als JSON; niet laten herformatteren
+data/content.js
+docs/
+img/
+*.html
+*.md

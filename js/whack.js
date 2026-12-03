@@ -1,350 +1,264 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // Game state
-    let score = 0;
-    let highScore = localStorage.getItem('whackHighScore') || 0;
-    let timeLeft = 60;
-    let gameActive = false;
-    let gamePaused = false;
-    let gameSpeed = 1000; // Start speed in ms
-    let activeHole = null;
-    let soundEnabled = true;
-   
-    // Game elements using querySelector
-    const holes = document.querySelectorAll('.hole');
-    const scoreDisplay = document.querySelector('.score-display');
-    const timerDisplay = document.querySelector('.timer-display');
-    const speedDisplay = document.querySelector('.speed-display');
-    const gameStatus = document.querySelector('#game-status');
-    const highScoreDisplay = document.querySelector('#high-score');
-    const gameOverModal = document.querySelector('#game-over-modal');
-    const winModal = document.querySelector('#win-modal');
-    const finalScoreDisplay = document.querySelector('#final-score');
-    const winScoreDisplay = document.querySelector('#win-score');
-    const resultMessage = document.querySelector('#result-message');
-   
-    // Buttons
-    const startBtn = document.querySelector('#start-btn');
-    const pauseBtn = document.querySelector('#pause-btn');
-    const soundToggleBtn = document.querySelector('#sound-toggle');
-    const restartBtn = document.querySelector('#restart-btn');
-    const playAgainBtn = document.querySelector('#play-again-btn');
-    const menuBtn = document.querySelector('#menu-btn');
-    const backToMenuBtn = document.querySelector('#back-to-menu-btn');
-   
-    // Audio elements
-    const clickSound = document.querySelector('#click-sound');
-    const sonicSound = document.querySelector('#sonic-sound');
-    const eggmanSound = document.querySelector('#eggman-sound');
-    const gameOverSound = document.querySelector('#game-over-sound');
-    const timerSound = document.querySelector('#timer-sound');
-   
-    // Game intervals
-    let gameInterval = null;
-    let timerInterval = null;
-   
-    // Initialize game
-    function init() {
-        updateHighScoreDisplay();
-        setupEventListeners();
-        resetGame();
+// Whack-a-Game: klik op Sonic, vermijd Eggman
+(() => {
+  'use strict';
+
+  const GAME_SECONDS = 60;
+  const FAST_FROM_SECOND = 20; // laatste 20 seconden dubbele snelheid
+  const NORMAL_SPEED = 1000;
+  const FAST_SPEED = 500;
+  const VISIBLE_MS = 800;
+  const SONIC_CHANCE = 0.7;
+  const POINTS = 10;
+  const HIGH_SCORE_KEY = 'whackHighScore';
+
+  const $ = (selector) => document.querySelector(selector);
+  const holes = Array.from(document.querySelectorAll('.hole'));
+  const el = {
+    score: $('.score-display'),
+    timer: $('.timer-display'),
+    speed: $('.speed-display'),
+    status: $('#game-status'),
+    highScore: $('#high-score'),
+    gameOverModal: $('#game-over-modal'),
+    winModal: $('#win-modal'),
+    finalScore: $('#final-score'),
+    winScore: $('#win-score'),
+    startBtn: $('#start-btn'),
+    pauseBtn: $('#pause-btn'),
+    soundBtn: $('#sound-toggle'),
+  };
+  const sounds = {
+    click: $('#click-sound'),
+    sonic: $('#sonic-sound'),
+    eggman: $('#eggman-sound'),
+    gameOver: $('#game-over-sound'),
+    timer: $('#timer-sound'),
+  };
+
+  let score = 0;
+  let highScore = loadHighScore();
+  let timeLeft = GAME_SECONDS;
+  let speed = NORMAL_SPEED;
+  let gameActive = false;
+  let gamePaused = false;
+  let soundEnabled = true;
+  let activeHole = null;
+  let characterTimer = null;
+  let countdownTimer = null;
+
+  /* ---------- Hulpjes ---------- */
+
+  function loadHighScore() {
+    try {
+      return Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
+    } catch (error) {
+      return 0;
     }
-   
-    // Setup event listeners
-    function setupEventListeners() {
-        // Hole click events
-        holes.forEach(hole => {
-            hole.addEventListener('click', () => handleHoleClick(hole));
-        });
-       
-        // Control buttons
-        startBtn.addEventListener('click', startGame);
-        pauseBtn.addEventListener('click', togglePause);
-        soundToggleBtn.addEventListener('click', toggleSound);
-       
-        // Modal buttons
-        restartBtn.addEventListener('click', restartGame);
-        playAgainBtn.addEventListener('click', restartGame);
-        menuBtn.addEventListener('click', goToMenu);
-        backToMenuBtn.addEventListener('click', goToMenu);
-       
-        // Keyboard controls
-        document.addEventListener('keydown', handleKeyPress);
+  }
+
+  function saveHighScore() {
+    try {
+      localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
+    } catch (error) {
+      // Opslaan lukt niet (bijv. privévenster): de high score geldt dan alleen nu
     }
-   
-    // Handle keyboard input
-    function handleKeyPress(event) {
-        if (!gameActive) return;
-       
-        switch(event.key) {
-            case ' ':
-            case 'Spacebar':
-                togglePause();
-                break;
-            case '1': case '2': case '3':
-            case '4': case '5': case '6':
-            case '7': case '8': case '9':
-                const holeIndex = parseInt(event.key) - 1;
-                if (holeIndex < holes.length) {
-                    handleHoleClick(holes[holeIndex]);
-                }
-                break;
-            case 's':
-            case 'S':
-                startGame();
-                break;
-            case 'm':
-            case 'M':
-                toggleSound();
-                break;
-        }
+  }
+
+  function playSound(name) {
+    const sound = sounds[name];
+    if (!soundEnabled || !sound) return;
+    sound.currentTime = 0;
+    sound.play().catch(() => {}); // geluid is extra: geen probleem als het niet laadt
+  }
+
+  function setStatus(text, color) {
+    el.status.textContent = text;
+    el.status.style.color = color;
+  }
+
+  function flash(element, className, ms) {
+    element.classList.add(className);
+    setTimeout(() => element.classList.remove(className), ms);
+  }
+
+  const clearHoles = () =>
+    holes.forEach((hole) => hole.classList.remove('active', 'sonic', 'eggman', 'pulse', 'shake'));
+
+  function stopTimers() {
+    clearInterval(characterTimer);
+    clearInterval(countdownTimer);
+  }
+
+  function startTimers() {
+    characterTimer = setInterval(showCharacter, speed);
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  /* ---------- Spel ---------- */
+
+  function showCharacter() {
+    if (activeHole) activeHole.classList.remove('active', 'sonic', 'eggman');
+
+    let hole;
+    do {
+      hole = holes[Math.floor(Math.random() * holes.length)];
+    } while (hole === activeHole && holes.length > 1);
+
+    activeHole = hole;
+    hole.classList.add('active', Math.random() < SONIC_CHANCE ? 'sonic' : 'eggman');
+
+    // Verberg precies dit karakter weer (niet een nieuwer karakter in een ander gat)
+    setTimeout(() => hole.classList.remove('active'), VISIBLE_MS);
+  }
+
+  function tick() {
+    timeLeft -= 1;
+    el.timer.textContent = String(timeLeft);
+
+    if (timeLeft === FAST_FROM_SECOND) {
+      speed = FAST_SPEED;
+      el.speed.textContent = '2x';
+      clearInterval(characterTimer);
+      characterTimer = setInterval(showCharacter, speed);
+      flash(el.speed.parentElement, 'pulse', 1000);
+      playSound('timer');
     }
-   
-    // Start the game
-    function startGame() {
-        if (gameActive) return;
-       
-        resetGame();
-        gameActive = true;
-        gamePaused = false;
-        startBtn.disabled = true;
-        pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pauze';
-       
-        gameStatus.textContent = 'Spel bezig! Klik op Sonic, vermijd Eggman!';
-        gameStatus.style.color = '#00ff88';
-       
-        // Start game loop
-        gameInterval = setInterval(showCharacter, gameSpeed);
-       
-        // Start timer
-        timerInterval = setInterval(updateTimer, 1000);
-       
-        playSound(clickSound);
+
+    if (timeLeft <= 10) el.timer.parentElement.classList.add('pulse');
+    if (timeLeft <= 0) endGame('time');
+  }
+
+  function whack(hole) {
+    if (!gameActive || gamePaused) return;
+    playSound('click');
+    if (!hole.classList.contains('active')) return;
+
+    if (hole.classList.contains('sonic')) {
+      score += POINTS;
+      el.score.textContent = String(score);
+      hole.classList.remove('active');
+      flash(hole, 'pulse', 300);
+      playSound('sonic');
+    } else {
+      flash(hole, 'shake', 500);
+      playSound('eggman');
+      endGame('eggman');
     }
-   
-    // Toggle pause state
-    function togglePause() {
-        if (!gameActive) return;
-       
-        gamePaused = !gamePaused;
-       
-        if (gamePaused) {
-            clearInterval(gameInterval);
-            clearInterval(timerInterval);
-            pauseBtn.innerHTML = '<i class="fas fa-play"></i> Verder';
-            gameStatus.textContent = 'SPEL GEPAUZEERD';
-            gameStatus.style.color = '#ffaa00';
-        } else {
-            gameInterval = setInterval(showCharacter, gameSpeed);
-            timerInterval = setInterval(updateTimer, 1000);
-            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pauze';
-            gameStatus.textContent = 'Spel bezig! Klik op Sonic, vermijd Eggman!';
-            gameStatus.style.color = '#00ff88';
-        }
-       
-        playSound(clickSound);
+  }
+
+  function resetGame() {
+    stopTimers();
+    score = 0;
+    timeLeft = GAME_SECONDS;
+    speed = NORMAL_SPEED;
+    activeHole = null;
+    el.score.textContent = '0';
+    el.timer.textContent = String(GAME_SECONDS);
+    el.speed.textContent = '1x';
+    el.timer.parentElement.classList.remove('pulse');
+    el.speed.parentElement.classList.remove('pulse');
+    clearHoles();
+    setStatus('Klik op START om te beginnen!', '#00ffff');
+  }
+
+  function startGame() {
+    if (gameActive) return;
+    el.gameOverModal.classList.remove('is-open');
+    el.winModal.classList.remove('is-open');
+    resetGame();
+    gameActive = true;
+    gamePaused = false;
+    el.startBtn.disabled = true;
+    el.pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pauze';
+    setStatus('Spel bezig! Klik op Sonic, vermijd Eggman!', '#00ff88');
+    startTimers();
+    playSound('click');
+  }
+
+  function togglePause() {
+    if (!gameActive) return;
+    gamePaused = !gamePaused;
+
+    if (gamePaused) {
+      stopTimers();
+      el.pauseBtn.innerHTML = '<i class="fas fa-play"></i> Verder';
+      setStatus('SPEL GEPAUZEERD', '#ffaa00');
+    } else {
+      startTimers();
+      el.pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pauze';
+      setStatus('Spel bezig! Klik op Sonic, vermijd Eggman!', '#00ff88');
     }
-   
-    // Toggle sound
-    function toggleSound() {
-        soundEnabled = !soundEnabled;
-       
-        if (soundEnabled) {
-            soundToggleBtn.classList.remove('sound-off');
-            soundToggleBtn.classList.add('sound-on');
-            soundToggleBtn.innerHTML = '<i class="fas fa-volume-up"></i> Geluid Aan';
-        } else {
-            soundToggleBtn.classList.remove('sound-on');
-            soundToggleBtn.classList.add('sound-off');
-            soundToggleBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Geluid Uit';
-        }
-       
-        playSound(clickSound);
+    playSound('click');
+  }
+
+  function endGame(reason) {
+    gameActive = false;
+    gamePaused = false;
+    stopTimers();
+    el.startBtn.disabled = false;
+
+    if (score > highScore) {
+      highScore = score;
+      saveHighScore();
+      el.highScore.textContent = String(highScore);
     }
-   
-    // Update timer
-    function updateTimer() {
-        timeLeft--;
-        timerDisplay.textContent = timeLeft;
-       
-        // Speed up in last 20 seconds
-        if (timeLeft <= 20 && gameSpeed === 1000) {
-            gameSpeed = 500; // 2x speed
-            speedDisplay.textContent = '2x';
-            clearInterval(gameInterval);
-            gameInterval = setInterval(showCharacter, gameSpeed);
-           
-            // Visual feedback for speed increase
-            speedDisplay.parentElement.classList.add('pulse');
-            setTimeout(() => {
-                speedDisplay.parentElement.classList.remove('pulse');
-            }, 1000);
-           
-            if (soundEnabled) {
-                timerSound.currentTime = 0;
-                timerSound.play();
-            }
-        }
-       
-        // Last 10 seconds warning
-        if (timeLeft <= 10) {
-            timerDisplay.parentElement.classList.add('pulse');
-        }
-       
-        if (timeLeft <= 0) {
-            endGame('time');
-        }
+
+    if (reason === 'eggman') {
+      el.finalScore.textContent = String(score);
+      playSound('gameOver');
+      el.gameOverModal.classList.add('is-open');
+    } else {
+      el.winScore.textContent = String(score);
+      playSound('sonic');
+      el.winModal.classList.add('is-open');
     }
-   
-    // Show random character
-    function showCharacter() {
-        if (gamePaused) return;
-       
-        // Hide previous character
-        if (activeHole) {
-            activeHole.classList.remove('active', 'sonic', 'eggman');
-        }
-       
-        // Select random hole
-        let randomHole;
-        do {
-            randomHole = holes[Math.floor(Math.random() * holes.length)];
-        } while (randomHole === activeHole && holes.length > 1);
-       
-        activeHole = randomHole;
-       
-        // Determine character type (70% Sonic, 30% Eggman)
-        const isSonic = Math.random() < 0.7;
-       
-        if (isSonic) {
-            activeHole.classList.add('active', 'sonic');
-        } else {
-            activeHole.classList.add('active', 'eggman');
-        }
-       
-        // Auto-hide after 0.8 seconds
-        setTimeout(() => {
-            if (activeHole) {
-                activeHole.classList.remove('active');
-            }
-        }, 800);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    el.soundBtn.classList.toggle('sound-on', soundEnabled);
+    el.soundBtn.classList.toggle('sound-off', !soundEnabled);
+    el.soundBtn.innerHTML = soundEnabled
+      ? '<i class="fas fa-volume-up"></i> Geluid aan'
+      : '<i class="fas fa-volume-mute"></i> Geluid uit';
+    playSound('click');
+  }
+
+  /* ---------- Bediening ---------- */
+
+  function handleKey(event) {
+    if (event.target.closest('input, textarea')) return;
+    const key = event.key.toLowerCase();
+
+    if (key === ' ') {
+      if (event.target.closest('button, a')) return; // een knop met focus reageert zelf al op spatie
+      if (gameActive) {
+        event.preventDefault();
+        togglePause();
+      }
+    } else if (key === 's') {
+      startGame();
+    } else if (key === 'm') {
+      toggleSound();
+    } else if (/^[1-9]$/.test(key) && holes[Number(key) - 1]) {
+      whack(holes[Number(key) - 1]);
     }
-   
-    // Handle hole click
-    function handleHoleClick(hole) {
-        if (!gameActive || gamePaused) return;
-       
-        playSound(clickSound);
-       
-        // Check if clicked on active hole
-        if (hole.classList.contains('active')) {
-            if (hole.classList.contains('sonic')) {
-                // Hit Sonic - add points
-                score += 10;
-                scoreDisplay.textContent = score;
-                hole.classList.add('pulse');
-               
-                playSound(sonicSound);
-               
-                // Visual feedback
-                setTimeout(() => {
-                    hole.classList.remove('pulse');
-                }, 300);
-               
-            } else if (hole.classList.contains('eggman')) {
-                // Hit Eggman - game over
-                playSound(eggmanSound);
-                hole.classList.add('shake');
-                setTimeout(() => {
-                    hole.classList.remove('shake');
-                }, 500);
-               
-                endGame('eggman');
-                return;
-            }
-           
-            // Hide the character after hit
-            hole.classList.remove('active');
-        }
-    }
-   
-    // End the game
-    function endGame(reason) {
-        gameActive = false;
-        gamePaused = false;
-       
-        clearInterval(gameInterval);
-        clearInterval(timerInterval);
-       
-        startBtn.disabled = false;
-       
-        // Update high score if needed
-        if (score > highScore) {
-            highScore = score;
-            localStorage.setItem('whackHighScore', highScore);
-            updateHighScoreDisplay();
-        }
-       
-        // Show appropriate modal
-        if (reason === 'eggman') {
-            finalScoreDisplay.textContent = score;
-            resultMessage.textContent = 'Je hebt Eggman geraakt! Game Over!';
-            playSound(gameOverSound);
-            gameOverModal.style.display = 'flex';
-        } else if (reason === 'time') {
-            winScoreDisplay.textContent = score;
-            playSound(sonicSound);
-            winModal.style.display = 'flex';
-        }
-    }
-   
-    // Restart game
-    function restartGame() {
-        gameOverModal.style.display = 'none';
-        winModal.style.display = 'none';
-        startGame();
-    }
-   
-    // Go to menu
-    function goToMenu() {
-        window.location.href = '/index.html';
-    }
-   
-    // Reset game state
-    function resetGame() {
-        score = 0;
-        timeLeft = 60;
-        gameSpeed = 1000;
-       
-        scoreDisplay.textContent = score;
-        timerDisplay.textContent = timeLeft;
-        speedDisplay.textContent = '1x';
-       
-        timerDisplay.parentElement.classList.remove('pulse');
-        speedDisplay.parentElement.classList.remove('pulse');
-       
-        // Clear any active holes
-        holes.forEach(hole => {
-            hole.classList.remove('active', 'sonic', 'eggman', 'pulse', 'shake');
-        });
-       
-        gameStatus.textContent = 'Klik op START om te beginnen!';
-        gameStatus.style.color = '#00ffff';
-    }
-   
-    // Update high score display
-    function updateHighScoreDisplay() {
-        highScoreDisplay.textContent = highScore;
-    }
-   
-    // Play sound if enabled
-    function playSound(soundElement) {
-        if (soundEnabled && soundElement) {
-            soundElement.currentTime = 0;
-            soundElement.play().catch(e => console.log("Audio error:", e));
-        }
-    }
-   
-    // Initialize the game
-    init();
-});
- 
+  }
+
+  const goToMenu = () => {
+    window.location.href = '../index.html#projects';
+  };
+
+  holes.forEach((hole) => hole.addEventListener('click', () => whack(hole)));
+  el.startBtn.addEventListener('click', startGame);
+  el.pauseBtn.addEventListener('click', togglePause);
+  el.soundBtn.addEventListener('click', toggleSound);
+  $('#restart-btn').addEventListener('click', startGame);
+  $('#play-again-btn').addEventListener('click', startGame);
+  $('#menu-btn').addEventListener('click', goToMenu);
+  $('#back-to-menu-btn').addEventListener('click', goToMenu);
+  document.addEventListener('keydown', handleKey);
+
+  el.highScore.textContent = String(highScore);
+  resetGame();
+})();

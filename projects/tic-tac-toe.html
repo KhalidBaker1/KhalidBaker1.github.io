@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>tic tac toe</title>
-    <link rel="stylesheet" href="/css/tic-tac-toe.css" />
+    <title>Tic Tac Toe | Khalid Baker</title>
+    <link rel="icon" href="../img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../css/tic-tac-toe.css" />
   </head>
   <body>
-    <header>
-      <button class="backBtn" onclick='window.location.href = "/index.html"'>
-        back
-      </button>
+    <header class="top">
+      <a class="back-btn" href="../index.html#projects">&larr; Terug</a>
     </header>
-    <h1>Tic Tac Toe</h1>
-    <div class="board"></div>
-    <button class="Restart">Restart</button>
-    <script src="/js/tic-tac-toe.js"></script>
+
+    <main>
+      <h1>Tic Tac Toe</h1>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="board" id="board" aria-label="Speelbord"></div>
+      <button class="restart" id="restart" type="button">Opnieuw</button>
+    </main>
+
+    <script src="../js/tic-tac-toe.js"></script>
   </body>
 </html>

@@ -1,78 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Higher / Lower Game</title>
-    <link rel="stylesheet" href="/css/hoger-lager.css" />
+    <title>Hoger / Lager | Khalid Baker</title>
+    <link rel="icon" href="../img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../css/hoger-lager.css" />
   </head>
   <body>
     <div class="container">
-      <button class="backBtn" onclick='window.location.href = "/index.html"'>
-        back
-      </button>
+      <a class="back-btn" href="../index.html#projects">&larr; Terug</a>
+
       <header>
-        <div id="leaderboard">
-          <h2>Leaderboard</h2>
-          <ul id="leaderboard-list">
-            <!-- Leaderboard names will appear here -->
-          </ul>
-        </div>
-        <div id="spin-section">
-          <h2>Spin Machine</h2>
-          <p id="spin-result">Result: -</p>
-          <button id="spin-btn" disabled>Spin</button>
-        </div>
+        <section class="panel" id="leaderboard">
+          <h2>Ranglijst</h2>
+          <ol id="leaderboard-list"></ol>
+        </section>
+        <section class="panel" id="spin-section">
+          <h2>Spinmachine</h2>
+          <p id="spin-result">Resultaat: -</p>
+          <button id="spin-btn" type="button" disabled>Draaien</button>
+        </section>
       </header>
 
-      <h1>Higher & Lower</h1>
+      <h1>Hoger &amp; Lager</h1>
 
-      <div id="game-area">
+      <section id="game-area">
         <div id="dice-area">
-          <p id="dice1">🎲</p>
-          <p id="dice2">🎲</p>
+          <p id="dice1" aria-label="Dobbelsteen 1">🎲</p>
+          <p id="dice2" aria-label="Dobbelsteen 2">🎲</p>
         </div>
         <div id="controls">
-          <button id="higher">Higher</button>
-          <button id="lower">Lower</button>
+          <button id="higher" type="button">Hoger</button>
+          <button id="lower" type="button">Lager</button>
         </div>
-        <p id="result">Roll the dice!</p>
-      </div>
+        <p id="result" aria-live="polite"></p>
+      </section>
 
-      <div id="scoreboard">
-        <h2>Scoreboard</h2>
-        <p id="credits">Credits: 10</p>
-        <p id="score">Score: 0</p>
-      </div>
+      <section class="panel" id="scoreboard">
+        <h2>Scorebord</h2>
+        <p id="credits"></p>
+        <p id="score"></p>
+      </section>
 
-      <div id="game-over" class="hidden">
-        <h2>Game Over!</h2>
+      <section class="panel hidden" id="game-over">
+        <h2>Game over!</h2>
+        <p>Je eindscore: <strong id="final-score">0</strong></p>
         <form id="leaderboard-form">
-          <label for="player-name">Enter your name:</label>
-          <input type="text" id="player-name" required />
-          <button type="submit">Save</button>
+          <label for="player-name">Vul je naam in:</label>
+          <input type="text" id="player-name" maxlength="20" autocomplete="nickname" required />
+          <button type="submit">Opslaan</button>
         </form>
-      </div>
+      </section>
 
-      <footer>
-        <h2>Game Rules</h2>
+      <footer class="panel">
+        <h2>Spelregels</h2>
         <ul>
-          <li>You start the game with 10 credits.</li>
-          <li>Each time you guess correctly, you earn 5 points.</li>
-          <li>If you guess wrong, you lose 1 credit.</li>
-          <li>
-            If you guess correctly 5 times, you can spin the spin machine once.
-          </li>
-          <li>
-            The spin machine adds a random number (5 to 25) to your score,
-            multiplied by 5.
-          </li>
-          <li>The game ends when you have 0 credits.</li>
-          <li>After losing, you can add your name to the leaderboard.</li>
+          <li>Je begint met 10 credits.</li>
+          <li>Raad of de volgende worp van twee dobbelstenen hoger of lager is.</li>
+          <li>Goed geraden: +5 punten. Fout geraden: −1 credit.</li>
+          <li>Na 5 keer achter elkaar goed mag je één keer de spinmachine gebruiken.</li>
+          <li>De spinmachine geeft een willekeurig getal (5 t/m 25) × 5 extra punten.</li>
+          <li>Het spel stopt als je credits op zijn. Daarna kun je je naam op de ranglijst zetten.</li>
         </ul>
       </footer>
     </div>
 
-    <script src="/js/hoger-lager.js"></script>
+    <script src="../js/hoger-lager.js"></script>
   </body>
 </html>

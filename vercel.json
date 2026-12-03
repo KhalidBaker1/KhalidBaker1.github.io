@@ -1,8 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" }
-  ],
+  "rewrites": [{ "source": "/admin", "destination": "/admin.html" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -21,9 +19,7 @@
     },
     {
       "source": "/data/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ]
 }

@@ -1,49 +1,78 @@
 # Khalid Baker – Portfolio
 
-Persoonlijke portfolio-website van Khalid Baker, software development student aan het ROC Mondriaan en stagiair bij Competa IT.
+Persoonlijke portfolio van Khalid Baker: software development student aan het ROC Mondriaan en stagiair bij Competa IT.
 
-Live: **https://khalidbaker1.github.io/**
+- Live (GitHub Pages): https://khalidbaker1.github.io/
+- Live (Vercel, met CMS): het adres dat Vercel je geeft, bijv. `https://khalidbaker.vercel.app`
 
-## Wat zit erin?
+## Wat zit waar?
 
-| Bestand | Wat |
+| Pad | Wat |
 | --- | --- |
-| `index.html` | De portfolio (Nederlands, met NL/EN-knop) |
-| `cv.html` | Je CV als webpagina (A4, printbaar) |
-| `docs/Khalid-Baker-CV.pdf` | Je CV als PDF (gemaakt van `cv.html`) |
-| `css/style.css` | Styling van de portfolio |
-| `css/cv.css` | Styling van het CV |
-| `js/main.js` | Animaties, taalwissel, projectfilter, enz. |
-| `projects/` | Je browsergames (Connect Four, Tic Tac Toe, …) |
+| `index.html` | De portfolio (NL/EN). De secties worden gevuld vanuit `data/content.js` |
+| `data/content.js` | **Alle inhoud**: teksten, ervaring, skills, projecten, contact. Wordt bijgewerkt door het CMS |
+| `admin.html` | Het CMS (alleen op Vercel, met wachtwoord) |
+| `api/` | Serverfuncties voor het CMS (Vercel): inloggen, uitloggen, inhoud lezen en publiceren |
+| `cv.html`, `docs/Khalid-Baker-CV.pdf` | Je CV als webpagina en als PDF |
+| `css/`, `js/` | Styling en scripts. `main.js` = portfolio, `admin.js` = CMS, de rest = de games |
+| `projects/` | De browsergames (Vier op een rij, Hoger/Lager, Tic Tac Toe, Whack-a-Mole) |
+| `img/` | Foto, iconen (`img/icons/`) en projectafbeeldingen (`img/projects/`) |
+| `vercel.json` | Vercel-instellingen: het adres `/admin` en beveiligingsheaders |
 
 ## Lokaal bekijken
 
-Je hebt niets te installeren; het is gewone HTML/CSS/JS.
+Het is gewone HTML/CSS/JS, er hoeft niets gebouwd te worden.
 
-**Optie 1: VS Code (makkelijkst)**
-1. Open de map in VS Code.
-2. Installeer de extensie **Live Server**.
-3. Klik rechtsonder op **Go Live**. De site opent op `http://127.0.0.1:5500`.
+- **VS Code:** installeer de extensie **Live Server** en klik op **Go Live**.
+- **Terminal:** `npx serve .` en open `http://localhost:3000`.
 
-**Optie 2: via de terminal**
+Het CMS werkt lokaal alleen met de Vercel CLI, omdat het de serverfuncties in `api/` nodig heeft:
+
 ```bash
-# met Node.js
-npx serve .
-# of met Python
-python -m http.server 8000
+npm install -g vercel
+vercel login
+vercel link          # koppel de map aan je Vercel-project
+vercel env pull      # haalt CMS_PASSWORD en GITHUB_TOKEN op
+vercel dev           # open daarna http://localhost:3000/admin
 ```
-Open daarna `http://localhost:3000` (serve) of `http://localhost:8000` (Python).
 
-> Tip: dubbelklikken op `index.html` werkt ook, maar de games in `projects/` gebruiken paden als `/css/...`. Die werken alleen via een server (optie 1 of 2) of op GitHub Pages.
+Let op: ook lokaal publiceert het CMS echt naar GitHub.
 
-## Online zetten (GitHub Pages)
+## Vercel instellen (eenmalig)
 
-GitHub Pages publiceert de `main`-branch. Zodra deze wijzigingen in `main` staan (via een pull request of merge), staat de nieuwe site binnen een paar minuten live op https://khalidbaker1.github.io/.
+1. Ga naar [vercel.com](https://vercel.com), log in met GitHub en kies **Add New… → Project**.
+2. Importeer de repository **KhalidBaker1.github.io**. Framework: **Other**. Build- en output-instellingen leeg laten.
+3. Maak een GitHub-token voor het CMS: GitHub → **Settings → Developer settings → Fine-grained tokens → Generate new token**
+   - Repository access: **Only select repositories** → `KhalidBaker1.github.io`
+   - Permissions → **Contents: Read and write**
+4. Zet in Vercel bij **Settings → Environment Variables**:
+   - `CMS_PASSWORD`: een sterk wachtwoord (lang, uniek) waarmee je op `/admin` inlogt
+   - `GITHUB_TOKEN`: het token uit stap 3
+5. Klik op **Redeploy**. Klaar: open `https://<jouw-project>.vercel.app/admin`.
 
-## Iets aanpassen?
+Vercel zet de site daarna automatisch opnieuw online bij elke wijziging in `main`, ook als die van het CMS komt.
 
-- **Teksten (NL):** direct in `index.html`.
-- **Teksten (EN):** in `js/main.js`, in het blok `const EN = { ... }`.
-- **De rollen die getypt worden in de hero:** `const ROLES` in `js/main.js`.
-- **CV:** pas `cv.html` aan en maak daarna een nieuwe PDF: open `cv.html` in Chrome → **Printen** → *Opslaan als PDF* (papier A4, marges *Geen*, *Achtergrondafbeeldingen* aan) → sla op als `docs/Khalid-Baker-CV.pdf`.
-- **Nieuw project toevoegen:** kopieer een `<article class="project-card">` in `index.html` en zet `data-category` op `web` of `game`.
+## Het CMS gebruiken
+
+1. Ga naar `/admin` op je Vercel-adres en log in met je wachtwoord.
+2. Pas aan wat je wilt in de tabbladen **Profiel**, **Ervaring**, **Skills** en **Projecten** (Nederlands én Engels).
+3. Klik op **Voorbeeld** om je wijzigingen te zien voordat ze live gaan.
+4. Klik op **Publiceren** (of `Ctrl`/`Cmd` + `S`). Het CMS maakt dan één commit op GitHub met je nieuwe `data/content.js` en eventuele nieuwe afbeeldingen. Na een minuut of twee staat het live, op Vercel én op GitHub Pages.
+
+**Waarom is dit veilig?** Het wachtwoord en het GitHub-token staan alleen op de server van Vercel, nooit in de browser of in de code. Na het inloggen krijg je een ondertekende cookie die JavaScript niet kan lezen. Verzoeken van andere websites worden geweigerd. De pagina `/admin` zelf is wel te openen, maar zonder je wachtwoord kan niemand iets zien of veranderen. Zoekmachines slaan hem over.
+
+## Iets met de hand aanpassen
+
+- **Inhoud:** `data/content.js` (geldige JSON houden tussen de accolades).
+- **Vaste teksten en de Engelse vertaling daarvan:** `index.html` en het blok `EN` in `js/main.js`.
+- **CV:** pas `cv.html` aan en maak een nieuwe PDF: open `cv.html` in Chrome → **Printen** → *Opslaan als PDF* (A4, marges *Geen*, *Achtergrondafbeeldingen* aan) → sla op als `docs/Khalid-Baker-CV.pdf`.
+
+## Code-stijl
+
+Opmaak volgens [Prettier](https://prettier.io) (`.prettierrc.json`) en `.editorconfig`:
+
+```bash
+npx prettier --write "js/**/*.js" "css/**/*.css" "api/**/*.js"
+```
+
+`data/content.js` wordt bewust overgeslagen: het CMS schrijft dat bestand als JSON.

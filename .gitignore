@@ -1,0 +1,11 @@
+# Geheimen en lokale Vercel-instellingen (nooit committen)
+.env
+.env.*
+.vercel/
+
+# Editor- en systeembestanden
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

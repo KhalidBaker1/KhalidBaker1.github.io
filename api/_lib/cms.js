@@ -88,7 +88,9 @@ function isSameOrigin(req) {
 }
 
 function isHttps(req) {
-  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const proto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim();
   return proto === 'https' || Boolean(req.socket && req.socket.encrypted);
 }
 
@@ -107,7 +109,8 @@ function passwordMatches(input) {
 // Een nieuw wachtwoord maakt alle bestaande sessies ongeldig
 function signingKey() {
   const secret = process.env.CMS_SECRET || process.env.GITHUB_TOKEN || '';
-  return crypto.createHmac('sha256', secret)
+  return crypto
+    .createHmac('sha256', secret)
     .update('kb-cms-session-v1:' + sha256(process.env.CMS_PASSWORD || '').toString('hex'))
     .digest();
 }
@@ -174,7 +177,8 @@ function requireAuth(req) {
 
 function githubMessage(status) {
   if (status === 401) return 'GITHUB_TOKEN in Vercel is ongeldig of verlopen.';
-  if (status === 403) return 'GITHUB_TOKEN mag deze repository niet aanpassen. Geef het token "Contents: Read and write".';
+  if (status === 403)
+    return 'GITHUB_TOKEN mag deze repository niet aanpassen. Geef het token "Contents: Read and write".';
   if (status === 404) return `Repository of bestand niet gevonden. Heeft GITHUB_TOKEN toegang tot ${REPO}?`;
   return `GitHub gaf een fout (${status}).`;
 }
@@ -252,10 +256,12 @@ const IMAGE_NAME = /^[a-z0-9][a-z0-9-]{0,80}\.(png|jpe?g|webp|gif)$/;
 
 function looksLikeImage(bytes) {
   const ascii = (start, end) => bytes.subarray(start, end).toString('latin1');
-  return (bytes[0] === 0x89 && ascii(1, 4) === 'PNG')
-    || (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
-    || ascii(0, 4) === 'GIF8'
-    || (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP');
+  return (
+    (bytes[0] === 0x89 && ascii(1, 4) === 'PNG') ||
+    (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
+    ascii(0, 4) === 'GIF8' ||
+    (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP')
+  );
 }
 
 function validateImages(images) {

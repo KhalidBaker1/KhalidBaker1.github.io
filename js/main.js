@@ -15,10 +15,18 @@
 
   const storage = {
     get(key) {
-      try { return localStorage.getItem(key); } catch (e) { return null; }
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
     },
     set(key, value) {
-      try { localStorage.setItem(key, value); } catch (e) { /* genegeerd */ }
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        /* genegeerd */
+      }
     },
   };
 
@@ -36,7 +44,9 @@
         DATA = draft;
         isPreview = true;
       }
-    } catch (e) { /* geen geldig voorbeeld: gewone inhoud tonen */ }
+    } catch (e) {
+      /* geen geldig voorbeeld: gewone inhoud tonen */
+    }
   }
 
   if (!DATA) console.warn('data/content.js is niet geladen: de inhoud kan niet getoond worden.');
@@ -74,7 +84,8 @@
     'exp.title2': 'journey',
 
     'skills.title1': 'My',
-    'skills.sub': 'Everything with a <span class="new-sticker new-sticker-inline">New</span> sticker is what I\'m learning right now.',
+    'skills.sub':
+      'Everything with a <span class="new-sticker new-sticker-inline">New</span> sticker is what I\'m learning right now.',
     'skills.nl': 'Dutch',
     'skills.en': 'English',
     'skills.ar': 'Arabic',
@@ -86,7 +97,8 @@
     'projects.more': 'More on GitHub',
 
     'contact.title': 'Let\'s build something <span class="outline">awesome</span>!',
-    'contact.sub': 'Looking for a motivated intern or junior developer, or just want to chat? Feel free to send me a message.',
+    'contact.sub':
+      'Looking for a motivated intern or junior developer, or just want to chat? Feel free to send me a message.',
     'contact.copy': 'Copy',
     'contact.download': 'Download CV',
 
@@ -94,8 +106,26 @@
   };
 
   const LABELS = {
-    nl: { now: 'Nu', code: 'Bekijk code', play: 'Speel nu', live: 'Bekijk live', soon: 'In ontwikkeling', new: 'Nieuw', game: 'Game', web: 'Web app' },
-    en: { now: 'Now', code: 'View code', play: 'Play now', live: 'View live', soon: 'In development', new: 'New', game: 'Game', web: 'Web app' },
+    nl: {
+      now: 'Nu',
+      code: 'Bekijk code',
+      play: 'Speel nu',
+      live: 'Bekijk live',
+      soon: 'In ontwikkeling',
+      new: 'Nieuw',
+      game: 'Game',
+      web: 'Web app',
+    },
+    en: {
+      now: 'Now',
+      code: 'View code',
+      play: 'Play now',
+      live: 'View live',
+      soon: 'In development',
+      new: 'New',
+      game: 'Game',
+      web: 'Web app',
+    },
   };
 
   const FLIP = {
@@ -125,9 +155,18 @@
   /* ---------------------------------------------------------
      Hulpjes om inhoud veilig in HTML te zetten
      --------------------------------------------------------- */
-  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[c]));
+  const esc = (value) =>
+    String(value == null ? '' : value).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[c],
+    );
 
   // **tekst** wordt vetgedrukt; al het andere blijft gewone tekst
   const rich = (value) => esc(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -146,12 +185,16 @@
     return list.filter(Boolean);
   };
 
-  // Alleen http(s), mailto, tel, plaatjes als data-URL (voorbeeld) en paden binnen de site
-  function safeUrl(url) {
-    const u = String(url || '').trim();
+  // Alleen http(s), mailto, tel, paden binnen de site en (voor afbeeldingen in het CMS-voorbeeld) data-URL's
+  function safeUrl(url, { image = false } = {}) {
+    // Browsers negeren tabs/enters in URLs ("java\tscript:"), dus die eerst weghalen
+    const u = Array.from(String(url || ''))
+      .filter((ch) => ch > '\u001F' && ch !== '\u007F')
+      .join('')
+      .trim();
     if (!u) return '';
     if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
-    if (/^data:image\//i.test(u)) return u;
+    if (image && /^data:image\//i.test(u)) return u;
     if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return '';
     return u;
   }
@@ -161,7 +204,10 @@
 
   const L = () => LABELS[lang];
 
-  const iconImg = (src) => (safeUrl(src) ? `<img src="${esc(safeUrl(src))}" alt="" loading="lazy">` : '');
+  const iconImg = (src) => {
+    const url = safeUrl(src, { image: true });
+    return url ? `<img src="${esc(url)}" alt="" loading="lazy">` : '';
+  };
 
   const techTags = (tech) => {
     const list = (tech || []).filter(Boolean);
@@ -173,7 +219,8 @@
      --------------------------------------------------------- */
   function jobHtml(job, i) {
     let tag = '';
-    if (job.current) tag = `<span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> ${esc(L().now)}</span>`;
+    if (job.current)
+      tag = `<span class="tag tag-live"><span class="pulse-dot pulse-dark"></span> ${esc(L().now)}</span>`;
     else if (t(job.label)) tag = `<span class="tag">${esc(t(job.label))}</span>`;
 
     const bullets = tList(job.bullets);
@@ -199,13 +246,16 @@
 
   function skillRowHtml(category) {
     const items = (category.items || []).filter((s) => s && s.name);
-    const tiles = items.map((s, i) => {
-      const icon = safeUrl(s.icon)
-        ? `<img src="${esc(safeUrl(s.icon))}" alt="" loading="lazy">`
-        : `<span class="tile-letter" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
-      const sticker = s.isNew ? `<em class="new-sticker">${esc(L().new)}</em>` : '';
-      return `<li class="tile${s.isNew ? ' is-new' : ''}" style="--ti:${i}">${icon}<span>${esc(s.name)}</span>${sticker}</li>`;
-    }).join('');
+    const tiles = items
+      .map((s, i) => {
+        const iconUrl = safeUrl(s.icon, { image: true });
+        const icon = iconUrl
+          ? `<img src="${esc(iconUrl)}" alt="" loading="lazy">`
+          : `<span class="tile-letter" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
+        const sticker = s.isNew ? `<em class="new-sticker">${esc(L().new)}</em>` : '';
+        return `<li class="tile${s.isNew ? ' is-new' : ''}" style="--ti:${i}">${icon}<span>${esc(s.name)}</span>${sticker}</li>`;
+      })
+      .join('');
 
     return `
       <div class="skill-row" data-reveal>
@@ -245,7 +295,7 @@
         </article>`;
     }
 
-    const image = safeUrl(p.image);
+    const image = safeUrl(p.image, { image: true });
     const thumb = image
       ? `<div class="project-thumb"><img src="${esc(image)}" alt="${title}" loading="lazy"></div>`
       : `<div class="project-thumb project-thumb-empty" aria-hidden="true"><span>${title}</span></div>`;
@@ -275,7 +325,10 @@
 
     $$('[data-contact]').forEach((el) => {
       const key = el.dataset.contact;
-      if (!hrefs[key]) { el.hidden = true; return; }
+      if (!hrefs[key]) {
+        el.hidden = true;
+        return;
+      }
       el.hidden = false;
       el.href = hrefs[key];
       const textEl = el.hasAttribute('data-contact-text') ? el : $('[data-contact-text]', el);
@@ -293,8 +346,12 @@
     if (!DATA) return;
     const profile = DATA.profile || {};
 
-    $$('[data-c]').forEach((el) => { el.textContent = t(profile[el.dataset.c]); });
-    $$('[data-c-html]').forEach((el) => { el.innerHTML = rich(t(profile[el.dataset.cHtml])); });
+    $$('[data-c]').forEach((el) => {
+      el.textContent = t(profile[el.dataset.c]);
+    });
+    $$('[data-c-html]').forEach((el) => {
+      el.innerHTML = rich(t(profile[el.dataset.cHtml]));
+    });
 
     // "Nu aan het leren" + sticker in de hero
     const learning = (DATA.learning || []).filter((x) => x && x.name);
@@ -327,7 +384,10 @@
     applyContact(DATA.contact);
 
     // Na een taalwissel meteen tonen, zonder opnieuw in te faden
-    if (instant) $$('#jobsList [data-reveal], #skillRows [data-reveal], #projectsGrid [data-reveal]').forEach((el) => el.classList.add('revealed'));
+    if (instant)
+      $$('#jobsList [data-reveal], #skillRows [data-reveal], #projectsGrid [data-reveal]').forEach((el) =>
+        el.classList.add('revealed'),
+      );
   }
 
   function translateStatic() {
@@ -389,8 +449,11 @@
 
     function fit() {
       const cs = getComputedStyle(box);
-      const extra = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
-        + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      const extra =
+        parseFloat(cs.paddingLeft) +
+        parseFloat(cs.paddingRight) +
+        parseFloat(cs.borderLeftWidth) +
+        parseFloat(cs.borderRightWidth);
       box.style.width = Math.ceil(word.offsetWidth + extra) + 'px';
     }
 
@@ -441,9 +504,15 @@
 
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('nav-open')));
     $$('#navLinks a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-    document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
-    window.addEventListener('resize', () => { if (window.innerWidth > 880) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!nav.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 880) setOpen(false);
+    });
 
     if ('IntersectionObserver' in window) {
       const band = { rootMargin: '-45% 0px -50% 0px' };
@@ -454,7 +523,10 @@
           links.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === id));
         });
       }, band);
-      links.map((link) => $(link.getAttribute('href'))).filter(Boolean).forEach((s) => observer.observe(s));
+      links
+        .map((link) => $(link.getAttribute('href')))
+        .filter(Boolean)
+        .forEach((s) => observer.observe(s));
 
       new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) links.forEach((l) => l.classList.remove('active'));
@@ -483,12 +555,16 @@
       ticking = false;
     }
 
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    }, { passive: true });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
     window.addEventListener('resize', update);
     update();
   }
@@ -502,14 +578,17 @@
       items.forEach((el) => el.classList.add('revealed'));
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    );
     items.forEach((el) => observer.observe(el));
   }
 
@@ -520,7 +599,10 @@
     const els = $$('.counter');
     const run = (el) => {
       const target = Number(el.dataset.target) || 0;
-      if (reduceMotion) { el.textContent = target; return; }
+      if (reduceMotion) {
+        el.textContent = target;
+        return;
+      }
       const duration = 1500;
       const start = performance.now();
       const tick = (now) => {
@@ -531,15 +613,21 @@
       requestAnimationFrame(tick);
     };
 
-    if (!('IntersectionObserver' in window)) { els.forEach(run); return; }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          run(entry.target);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.6 });
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(run);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            run(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.6 },
+    );
     els.forEach((el) => observer.observe(el));
   }
 
@@ -553,18 +641,22 @@
     let y = 0;
     let queued = false;
 
-    window.addEventListener('pointermove', (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        dot.style.setProperty('--cx', x + 'px');
-        dot.style.setProperty('--cy', y + 'px');
-        dot.classList.add('is-active');
-        queued = false;
-      });
-    }, { passive: true });
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        x = e.clientX;
+        y = e.clientY;
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          dot.style.setProperty('--cx', x + 'px');
+          dot.style.setProperty('--cy', y + 'px');
+          dot.classList.add('is-active');
+          queued = false;
+        });
+      },
+      { passive: true },
+    );
 
     document.addEventListener('pointerover', (e) => {
       dot.classList.toggle('is-hover', Boolean(e.target.closest('a, button, .tile, .chips li')));
@@ -637,7 +729,9 @@
         toast(UI[lang].copied);
         const icon = $('i', btn);
         icon.className = 'fas fa-check';
-        setTimeout(() => { icon.className = 'far fa-copy'; }, 2000);
+        setTimeout(() => {
+          icon.className = 'far fa-copy';
+        }, 2000);
       } catch (e) {
         toast(UI[lang].copyFail);
       }
@@ -651,7 +745,8 @@
     if (!isPreview) return;
     const bar = document.createElement('div');
     bar.className = 'preview-bar';
-    bar.innerHTML = '<span><i class="fas fa-eye"></i> Voorbeeld: niet-gepubliceerde wijzigingen uit het CMS</span><a href="index.html">Bekijk de echte site</a>';
+    bar.innerHTML =
+      '<span><i class="fas fa-eye"></i> Voorbeeld: niet-gepubliceerde wijzigingen uit het CMS</span><a href="index.html">Bekijk de echte site</a>';
     document.body.appendChild(bar);
   }
 

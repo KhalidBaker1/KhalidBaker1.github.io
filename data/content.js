@@ -182,7 +182,7 @@ window.SITE_CONTENT = {
       "title": "Budget Buddy",
       "category": "web",
       "soon": false,
-      "image": "img/projects/budget-buddy.png",
+      "image": "img/projects/budget-buddy.webp",
       "description": {
         "nl": "Persoonlijke finance-app waarmee gebruikers hun uitgaven en spaardoelen bijhouden. Schoolproject gebouwd met Symfony.",
         "en": "Personal finance app that helps users keep track of their expenses and savings goals. School project built with Symfony."
@@ -195,7 +195,7 @@ window.SITE_CONTENT = {
       "title": "SDG Dashboard",
       "category": "web",
       "soon": false,
-      "image": "img/projects/SDG.png",
+      "image": "img/projects/SDG.webp",
       "description": {
         "nl": "Dashboard dat data over de Sustainable Development Goals (SDG's) verzamelt en overzichtelijk visualiseert.",
         "en": "Dashboard that collects and clearly visualises data about the Sustainable Development Goals (SDGs)."
@@ -208,7 +208,7 @@ window.SITE_CONTENT = {
       "title": "Connect Four",
       "category": "game",
       "soon": false,
-      "image": "img/projects/connect.png",
+      "image": "img/projects/connect.webp",
       "description": {
         "nl": "Strategisch spel voor twee spelers met win-detectie in alle richtingen.",
         "en": "Strategic two-player game with win detection in every direction."
@@ -221,7 +221,7 @@ window.SITE_CONTENT = {
       "title": "Higher / Lower",
       "category": "game",
       "soon": false,
-      "image": "img/projects/higher-lower.png",
+      "image": "img/projects/higher-lower.webp",
       "description": {
         "nl": "Dobbelspel waarin je raadt of de volgende worp hoger of lager is, met credits, een spin-machine en een leaderboard.",
         "en": "Dice game where you guess whether the next roll is higher or lower, with credits, a spin machine and a leaderboard."
@@ -234,7 +234,7 @@ window.SITE_CONTENT = {
       "title": "Whack-a-Mole",
       "category": "game",
       "soon": false,
-      "image": "img/projects/whack.png",
+      "image": "img/projects/whack.webp",
       "description": {
         "nl": "Arcade-game waarin je zoveel mogelijk mollen raakt binnen de tijdslimiet.",
         "en": "Arcade game where you hit as many moles as you can before time runs out."
@@ -247,7 +247,7 @@ window.SITE_CONTENT = {
       "title": "Tic Tac Toe",
       "category": "game",
       "soon": false,
-      "image": "img/projects/tic-tac-toe.png",
+      "image": "img/projects/tic-tac-toe.webp",
       "description": {
         "nl": "Klassiek boter-kaas-en-eieren voor twee spelers, met een strak en responsive design.",
         "en": "The classic two-player game, with a clean and responsive design."

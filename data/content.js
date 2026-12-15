@@ -327,7 +327,7 @@ window.SITE_CONTENT = {
         {
           "name": "Vim",
           "icon": "img/icons/vim.svg",
-          "isNew": true
+          "isNew": false
         }
       ]
     }

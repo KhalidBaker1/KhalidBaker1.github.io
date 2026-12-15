@@ -9,7 +9,8 @@
   const PREVIEW_KEY = 'kb-cms-preview';
   const MAX_IMAGE_WIDTH = 1600;
   const MAX_UPLOAD_BYTES = 3.5 * 1024 * 1024;
-  const ICONS = [
+  // Reservelijst; normaal komt de lijst met iconen uit de repository (via /api/content)
+  const DEFAULT_ICONS = [
     'bootstrap',
     'css3',
     'git',
@@ -24,10 +25,14 @@
     'postgresql',
     'postman',
     'prisma',
+    'shadcn-ui',
     'symfony',
     'tailwindcss',
     'typescript',
+    'vim',
   ].map((name) => `img/icons/${name}.svg`);
+  const MAX_ICON_SIZE = 256;
+  const MAX_SVG_BYTES = 200 * 1024;
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
@@ -40,6 +45,7 @@
     busy: false,
     pending: new Map(), // pad → { blob, url } van nog te uploaden afbeeldingen
     previews: new Map(), // pad → object-URL, zodat net geüploade afbeeldingen zichtbaar blijven
+    icons: DEFAULT_ICONS,
   };
 
   /* ---------------------------------------------------------
@@ -291,36 +297,99 @@
     }
   }
 
+  // Zet een gekozen bestand klaar voor upload bij de volgende keer publiceren
+  function queueUpload(folder, baseName, prepared) {
+    const name = `${slug(baseName)}-${Date.now().toString(36)}.${prepared.ext}`;
+    const path = `img/${folder}/${name}`;
+    state.pending.set(path, { name, folder, blob: prepared.blob, url: URL.createObjectURL(prepared.blob) });
+    return path;
+  }
+
+  const previewSrc = (path) => {
+    const pending = state.pending.get(path);
+    return pending ? pending.url : state.previews.get(path) || path;
+  };
+
   function iconField(obj) {
     const preview = h('img', { class: 'icon-preview', alt: '' });
+    const warning = h(
+      'small',
+      { class: 'field-warning', hidden: true },
+      'Dit icoon bestaat niet. Kies er een uit de lijst of upload er een.',
+    );
+    preview.addEventListener('load', () => {
+      warning.hidden = true;
+    });
+    preview.addEventListener('error', () => {
+      warning.hidden = !obj.icon;
+    });
+
+    const sync = () => {
+      warning.hidden = true;
+      setImage(preview, obj.icon ? previewSrc(obj.icon) : '');
+    };
     const input = control(
       obj.icon,
       (value) => {
         obj.icon = value.trim();
-        setImage(preview, obj.icon);
+        sync();
       },
-      {
-        list: 'iconList',
-        placeholder: 'img/icons/naam.svg',
-      },
+      { list: 'iconList', placeholder: 'img/icons/naam.svg' },
     );
-    setImage(preview, obj.icon);
+    input.setAttribute('aria-label', 'Icoon');
+
+    const file = h('input', {
+      type: 'file',
+      accept: 'image/svg+xml,image/png,image/jpeg,image/webp,image/gif',
+      class: 'visually-hidden',
+    });
+    file.addEventListener('change', async () => {
+      const chosen = file.files && file.files[0];
+      file.value = '';
+      if (!chosen) return;
+      try {
+        const prepared = await prepareImage(chosen, {
+          maxWidth: MAX_ICON_SIZE,
+          keepTransparency: true,
+          allowSvg: true,
+        });
+        const path = queueUpload('icons', obj.name || 'icoon', prepared);
+        obj.icon = path;
+        input.value = path;
+        sync();
+        updateStatus();
+        toast('Icoon klaargezet. Het wordt geüpload zodra je op Publiceren klikt.');
+      } catch (error) {
+        toast(error.message, true);
+      }
+    });
+
+    sync();
     return h(
-      'label',
+      'div',
       { class: 'field' },
       h('span', { class: 'field-label' }, 'Icoon'),
-      h('div', { class: 'icon-row' }, preview, input),
-      hint('Kies uit de lijst, of laat leeg: dan verschijnt de eerste letter.'),
+      h(
+        'div',
+        { class: 'icon-row' },
+        preview,
+        input,
+        h(
+          'label',
+          { class: 'btn btn-white btn-sm upload-btn', title: 'Eigen icoon uploaden' },
+          h('i', { class: 'fas fa-upload' }),
+          ' Upload',
+          file,
+        ),
+      ),
+      warning,
+      hint('Kies uit de lijst, upload een eigen icoon (SVG of PNG), of laat leeg: dan verschijnt de eerste letter.'),
     );
   }
 
   function imageField(project) {
     const preview = h('img', { class: 'image-preview', alt: '' });
-    const sync = () => {
-      const path = project.image;
-      const pending = state.pending.get(path);
-      setImage(preview, pending ? pending.url : state.previews.get(path) || path);
-    };
+    const sync = () => setImage(preview, project.image ? previewSrc(project.image) : '');
     const pathInput = control(
       project.image,
       (value) => {
@@ -343,9 +412,7 @@
       if (!chosen) return;
       try {
         const prepared = await prepareImage(chosen);
-        const name = `${slug(nl(project.title))}-${Date.now().toString(36)}.${prepared.ext}`;
-        const path = `img/projects/${name}`;
-        state.pending.set(path, { name, blob: prepared.blob, url: URL.createObjectURL(prepared.blob) });
+        const path = queueUpload('projects', nl(project.title) || 'project', prepared);
         project.image = path;
         pathInput.value = path;
         sync();
@@ -382,10 +449,29 @@
     );
   }
 
-  // Grote foto's verkleinen tot max. 1600 px breed (JPEG)
-  async function prepareImage(file) {
+  // Zelfde controle als op de server (api/_lib/cms.js): geen scripts, ingesloten pagina's of
+  // verstopte tekens (&#...;) in een SVG
+  const isSafeSvg = (text) =>
+    /^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*|<!DOCTYPE\s+svg[^>[]*>\s*)*<svg[\s>]/i.test(text) &&
+    !/<script|<foreignObject|<iframe|<embed|<object|<!ENTITY|\bon[a-z]+\s*=|javascript:|&#|data:(?!image\/(png|jpe?g|gif|webp)[;,])/i.test(
+      text,
+    );
+
+  // Maakt een afbeelding klaar voor upload: grote foto's worden verkleind
+  async function prepareImage(file, { maxWidth = MAX_IMAGE_WIDTH, keepTransparency = false, allowSvg = false } = {}) {
     const types = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
-    if (!types[file.type]) throw new Error('Kies een PNG-, JPG-, WebP- of GIF-afbeelding.');
+    if (allowSvg) types['image/svg+xml'] = 'svg';
+    if (!types[file.type]) {
+      throw new Error(
+        allowSvg ? 'Kies een SVG-, PNG-, JPG-, WebP- of GIF-bestand.' : 'Kies een PNG-, JPG-, WebP- of GIF-afbeelding.',
+      );
+    }
+
+    if (file.type === 'image/svg+xml') {
+      if (file.size > MAX_SVG_BYTES) throw new Error('Deze SVG is te groot (max. 200 KB).');
+      if (!isSafeSvg(await file.text())) throw new Error('Deze SVG bevat scripts of is geen geldige SVG.');
+      return { blob: file, ext: 'svg' };
+    }
     if (file.type === 'image/gif') {
       if (file.size > MAX_UPLOAD_BYTES) throw new Error('Deze GIF is te groot (max. 3,5 MB).');
       return { blob: file, ext: 'gif' };
@@ -400,22 +486,25 @@
         image.src = url;
       });
 
-      if (img.naturalWidth <= MAX_IMAGE_WIDTH && file.size <= 1.5 * 1024 * 1024) {
+      if (img.naturalWidth <= maxWidth && file.size <= 1.5 * 1024 * 1024) {
         return { blob: file, ext: types[file.type] };
       }
 
-      const scale = Math.min(1, MAX_IMAGE_WIDTH / img.naturalWidth);
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.naturalWidth * scale);
       canvas.height = Math.round(img.naturalHeight * scale);
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (!keepTransparency) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      const [type, ext, quality] = keepTransparency ? ['image/png', 'png'] : ['image/jpeg', 'jpg', 0.85];
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, quality));
       if (!blob) throw new Error('Verkleinen van de afbeelding is mislukt.');
-      return { blob, ext: 'jpg' };
+      return { blob, ext };
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -729,11 +818,17 @@
     return d;
   }
 
+  function fillIconList() {
+    $('#iconList').replaceChildren(...state.icons.map((icon) => h('option', { value: icon })));
+  }
+
   async function loadContent() {
     $('#editor').replaceChildren(
       h('p', { class: 'loading' }, h('i', { class: 'fas fa-spinner fa-spin' }), ' Inhoud laden…'),
     );
-    const { data, sha } = await api('content');
+    const { data, sha, icons } = await api('content');
+    state.icons = Array.isArray(icons) && icons.length ? icons : DEFAULT_ICONS;
+    fillIconList();
     state.data = normalize(data);
     state.savedJson = JSON.stringify(state.data);
     state.sha = sha;
@@ -776,7 +871,11 @@
     try {
       const uploads = usedUploads();
       const images = await Promise.all(
-        uploads.map(async ([, file]) => ({ name: file.name, base64: await blobToBase64(file.blob) })),
+        uploads.map(async ([, file]) => ({
+          name: file.name,
+          folder: file.folder,
+          base64: await blobToBase64(file.blob),
+        })),
       );
       const size = images.reduce((sum, image) => sum + image.base64.length, 0);
       if (size > MAX_UPLOAD_BYTES * 1.37)
@@ -786,6 +885,11 @@
       state.sha = result.sha;
       state.savedJson = JSON.stringify(state.data);
       uploads.forEach(([path, file]) => state.previews.set(path, file.url));
+      const newIcons = uploads.map(([path]) => path).filter((path) => path.startsWith('img/icons/'));
+      if (newIcons.length) {
+        state.icons = Array.from(new Set([...state.icons, ...newIcons])).sort();
+        fillIconList();
+      }
       state.pending.clear();
       toast('Gepubliceerd! Binnen een minuut of twee staat het live op je site. 🎉');
     } catch (error) {
@@ -904,7 +1008,7 @@
   }
 
   async function start() {
-    $('#iconList').replaceChildren(...ICONS.map((icon) => h('option', { value: icon })));
+    fillIconList();
 
     $('#loginForm').addEventListener('submit', onLogin);
     $('#logoutBtn').addEventListener('click', onLogout);

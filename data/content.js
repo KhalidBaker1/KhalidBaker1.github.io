@@ -252,6 +252,11 @@ window.SITE_CONTENT = {
           "name": "Bootstrap",
           "icon": "img/icons/bootstrap.svg",
           "isNew": false
+        },
+        {
+          "name": "shadcn/ui",
+          "icon": "img/icons/shadcn-ui.svg",
+          "isNew": true
         }
       ]
     },
@@ -318,6 +323,11 @@ window.SITE_CONTENT = {
           "name": "Linux",
           "icon": "img/icons/linux.svg",
           "isNew": false
+        },
+        {
+          "name": "Vim",
+          "icon": "img/icons/vim.svg",
+          "isNew": true
         }
       ]
     }

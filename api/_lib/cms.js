@@ -239,10 +239,23 @@ async function readContentFile() {
   return github(`/contents/${CONTENT_PATH}?ref=${ref}`);
 }
 
+// Alle iconen die in de repository staan, zodat het CMS ze als keuzelijst kan tonen
+async function listIcons() {
+  try {
+    const entries = await github(`/contents/img/icons?ref=${encodeURIComponent(BRANCH)}`);
+    return entries
+      .filter((entry) => entry.type === 'file' && /\.(svg|png|jpe?g|webp|gif)$/i.test(entry.name))
+      .map((entry) => `img/icons/${entry.name}`)
+      .sort();
+  } catch (error) {
+    return []; // handig, maar niet nodig om te kunnen bewerken
+  }
+}
+
 async function loadContent() {
-  const file = await readContentFile();
+  const [file, icons] = await Promise.all([readContentFile(), listIcons()]);
   const text = Buffer.from(file.content, 'base64').toString('utf8');
-  return { data: parseContent(text), sha: file.sha };
+  return { data: parseContent(text), sha: file.sha, icons };
 }
 
 function validateContent(data) {
@@ -258,7 +271,11 @@ function validateContent(data) {
   if (JSON.stringify(data).length > MAX_CONTENT_CHARS) throw httpError(413, 'De inhoud is te groot.');
 }
 
-const IMAGE_NAME = /^[a-z0-9][a-z0-9-]{0,80}\.(png|jpe?g|webp|gif)$/;
+// Uploads mogen alleen in deze mappen, met deze bestandsnamen
+const UPLOAD_FOLDERS = {
+  projects: /^[a-z0-9][a-z0-9-]{0,80}\.(png|jpe?g|webp|gif)$/,
+  icons: /^[a-z0-9][a-z0-9-]{0,80}\.(png|jpe?g|webp|gif|svg)$/,
+};
 
 function looksLikeImage(bytes) {
   const ascii = (start, end) => bytes.subarray(start, end).toString('latin1');
@@ -270,17 +287,33 @@ function looksLikeImage(bytes) {
   );
 }
 
+// Een SVG wordt vanaf je eigen domein geserveerd, dus er mogen geen scripts of ingesloten pagina's in zitten.
+// Tekenreferenties (&#...;) zijn ook verboden: daarmee kun je "javascript:" verstoppen voor deze controle.
+function isSafeSvg(text) {
+  const startsAsSvg = /^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*|<!DOCTYPE\s+svg[^>[]*>\s*)*<svg[\s>]/i.test(text);
+  const dangerous =
+    /<script|<foreignObject|<iframe|<embed|<object|<!ENTITY|\bon[a-z]+\s*=|javascript:|&#|data:(?!image\/(png|jpe?g|gif|webp)[;,])/i.test(
+      text,
+    );
+  return startsAsSvg && !dangerous;
+}
+
 function validateImages(images) {
   if (images == null) return [];
   if (!Array.isArray(images) || images.length > MAX_IMAGES) throw httpError(400, 'Ongeldige afbeeldingen.');
 
   return images.map((image) => {
+    const folder = String((image && image.folder) || 'projects');
     const name = String((image && image.name) || '');
     const base64 = String((image && image.base64) || '');
-    if (!IMAGE_NAME.test(name)) throw httpError(400, `Ongeldige bestandsnaam: ${name}`);
+    const pattern = Object.prototype.hasOwnProperty.call(UPLOAD_FOLDERS, folder) ? UPLOAD_FOLDERS[folder] : null;
+    if (!pattern || !pattern.test(name)) throw httpError(400, `Ongeldige bestandsnaam: ${name}`);
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) throw httpError(400, `Afbeelding ${name} is beschadigd.`);
-    if (!looksLikeImage(Buffer.from(base64, 'base64'))) throw httpError(400, `${name} is geen geldige afbeelding.`);
-    return { path: `img/projects/${name}`, base64 };
+
+    const bytes = Buffer.from(base64, 'base64');
+    const valid = name.endsWith('.svg') ? isSafeSvg(bytes.toString('utf8')) : looksLikeImage(bytes);
+    if (!valid) throw httpError(400, `${name} is geen geldige of veilige afbeelding.`);
+    return { path: `img/${folder}/${name}`, base64 };
   });
 }
 

@@ -18,6 +18,15 @@
       ]
     },
     {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox"
+        }
+      ]
+    },
+    {
       "source": "/data/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }

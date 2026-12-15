@@ -362,6 +362,18 @@ legend.field-label {
   align-items: center;
   gap: 10px;
 }
+.icon-row input {
+  flex: 1;
+  min-width: 0;
+}
+.icon-row .upload-btn {
+  flex-shrink: 0;
+}
+.field-warning {
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
 .icon-preview {
   width: 40px;
   height: 40px;

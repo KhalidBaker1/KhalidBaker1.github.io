@@ -59,6 +59,8 @@ Vercel zet de site daarna automatisch opnieuw online bij elke wijziging in `main
 3. Klik op **Voorbeeld** om je wijzigingen te zien voordat ze live gaan.
 4. Klik op **Publiceren** (of `Ctrl`/`Cmd` + `S`). Het CMS maakt dan één commit op GitHub met je nieuwe `data/content.js` en eventuele nieuwe afbeeldingen. Na een minuut of twee staat het live, op Vercel én op GitHub Pages.
 
+**Een skill met een nieuw icoon?** Kies een icoon uit de lijst bij het veld *Icoon*. Staat het er niet tussen, klik dan op **Upload** en kies een SVG of PNG (bijvoorbeeld van [devicon.dev](https://devicon.dev) of [simpleicons.org](https://simpleicons.org)). Het icoon wordt samen met de rest gepubliceerd. Typ je een pad naar een icoon dat niet bestaat, dan zie je een rode waarschuwing; op de site verschijnt dan de eerste letter van de skill.
+
 **Waarom is dit veilig?** Het wachtwoord en het GitHub-token staan alleen op de server van Vercel, nooit in de browser of in de code. Na het inloggen krijg je een ondertekende cookie die JavaScript niet kan lezen. Verzoeken van andere websites worden geweigerd. De pagina `/admin` zelf is wel te openen, maar zonder je wachtwoord kan niemand iets zien of veranderen. Zoekmachines slaan hem over.
 
 ## Iets met de hand aanpassen

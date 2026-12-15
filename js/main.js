@@ -204,6 +204,22 @@
 
   const L = () => LABELS[lang];
 
+  // Bestaat een icoon niet (meer)? Toon dan de eerste letter, of niets, in plaats van een kapot plaatje
+  function handleBrokenIcons(container) {
+    $$('img', container).forEach((img) => {
+      const fallback = () => {
+        if (!img.dataset.letter) return img.remove();
+        const letter = document.createElement('span');
+        letter.className = 'tile-letter';
+        letter.setAttribute('aria-hidden', 'true');
+        letter.textContent = img.dataset.letter;
+        return img.replaceWith(letter);
+      };
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fallback();
+      else img.addEventListener('error', fallback, { once: true });
+    });
+  }
+
   const iconImg = (src) => {
     const url = safeUrl(src, { image: true });
     return url ? `<img src="${esc(url)}" alt="" loading="lazy">` : '';
@@ -250,7 +266,7 @@
       .map((s, i) => {
         const iconUrl = safeUrl(s.icon, { image: true });
         const icon = iconUrl
-          ? `<img src="${esc(iconUrl)}" alt="" loading="lazy">`
+          ? `<img src="${esc(iconUrl)}" alt="" loading="lazy" data-letter="${esc(s.name.charAt(0))}">`
           : `<span class="tile-letter" aria-hidden="true">${esc(s.name.charAt(0))}</span>`;
         const sticker = s.isNew ? `<em class="new-sticker">${esc(L().new)}</em>` : '';
         return `<li class="tile${s.isNew ? ' is-new' : ''}" style="--ti:${i}">${icon}<span>${esc(s.name)}</span>${sticker}</li>`;
@@ -356,6 +372,7 @@
     // "Nu aan het leren" + sticker in de hero
     const learning = (DATA.learning || []).filter((x) => x && x.name);
     $('#learningList').innerHTML = learning.map((x) => `<li>${iconImg(x.icon)}${esc(x.name)}</li>`).join('');
+    handleBrokenIcons($('#learningList'));
     $('#stickerNew').hidden = !learning.length;
     $('#stickerSkill').textContent = learning.length ? learning[0].name : '';
 
@@ -378,6 +395,7 @@
 
     $('#jobsList').innerHTML = (DATA.experience || []).map(jobHtml).join('');
     $('#skillRows').innerHTML = skills.map(skillRowHtml).join('');
+    handleBrokenIcons($('#skillRows'));
     $('#projectsGrid').innerHTML = projects.map(projectHtml).join('');
     applyFilter(currentFilter, false);
 
